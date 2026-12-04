@@ -1,0 +1,52 @@
+@base = http://localhost:8000
+
+### Register
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{ "full_name": "Test User", "email": "test@example.com", "password": "password123", "ward_no": 10 }
+
+### Login (cookie is kept by the client)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "password123" }
+
+### Me
+GET {{base}}/api/auth/me
+
+### Logout
+POST {{base}}/api/auth/logout
+
+### Create report
+POST {{base}}/api/reports
+Content-Type: application/json
+
+{ "category": "pothole", "title": "Pothole at Tinkune", "description": "Deep, near the bus stop", "latitude": 27.6853, "longitude": 85.3478, "ward_no": 9 }
+
+### List reports (filters optional)
+GET {{base}}/api/reports?category=pothole&status=Pending&ward_no=9
+
+### Map: reports within 2 km of Baneshwor
+GET {{base}}/api/reports/nearby?lat=27.6915&lng=85.342&radius_km=2
+
+### My reports
+GET {{base}}/api/reports/mine
+
+### One report
+GET {{base}}/api/reports/1
+
+### Update own report (only while Pending)
+PUT {{base}}/api/reports/1
+Content-Type: application/json
+
+{ "category": "pothole", "title": "Pothole at Tinkune (updated)", "description": "Getting bigger", "latitude": 27.6853, "longitude": 85.3478, "ward_no": 9 }
+
+### Change status (ward admin only: log in as admin@hamrosahar.test after npm run seed)
+PATCH {{base}}/api/reports/1/status
+Content-Type: application/json
+
+{ "status": "In Progress" }
+
+### Delete report
+DELETE {{base}}/api/reports/1
