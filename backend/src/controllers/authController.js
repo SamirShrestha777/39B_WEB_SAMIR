@@ -54,6 +54,7 @@ export async function login(req, res) {
             email: user.email,
             role: user.role,
             ward_no: user.ward_no,
+            created_at: user.created_at,
         },
     });
 }
