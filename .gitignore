@@ -164,4 +164,4 @@ Thumbs.db
 .idea/
 
 # Photo uploads (Sprint 2)
-HAMRO_SAHAR/backend/uploads/
+backend/uploads/
