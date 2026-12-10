@@ -1,68 +1,102 @@
-# Hamro Sahar - Snap, share, repair!
+# Hamro Sahar — Snap, share, repair!
 
-Civic issue reporting web app for the Kathmandu Valley (ST5007CEM Web Development).
-Residents report problems (potholes, street lights, garbage, water leaks) with a map pin,
-and ward admins turn them into work orders.
+Hamro Sahar is a responsive civic issue reporting web application for Kathmandu Valley. It provides a platform for residents to report local problems such as potholes, damaged streetlights, garbage accumulation and water leaks.
 
-## Sprint 1 - Authentication, Map and Report CRUD
+## Sprint 2 — Backend Middleware and Frontend Development
 
-Backend: Node.js, Express 5, PostgreSQL (`pg`), JWT in an httpOnly cookie, bcryptjs.
+Sprint 2 focuses on establishing the frontend structure, implementing the main public-facing pages and organising backend middleware to improve security, request handling and application structure.
 
-### Run it
+### Technologies Used
+
+- **Frontend:** React, Vite, JavaScript and CSS
+- **Backend:** Node.js and Express 5
+- **Database:** PostgreSQL
+- **Authentication foundation:** JWT and httpOnly cookies
+- **Development tools:** Git and GitHub
+
+### Sprint 2 Deliverables
+
+#### Backend Middleware
+
+The backend middleware is organised under `backend/src/middleware/`:
+
+| File | Purpose |
+|---|---|
+| `auth.js` | Authentication, optional authentication and role-based authorization |
+| `cors.js` | Handles allowed frontend origins, credentialed requests and preflight requests |
+| `logger.js` | Logs incoming HTTP requests |
+| `notFound.js` | Handles requests to undefined API routes |
+| `errorHandler.js` | Provides centralised error handling |
+| `securityHeaders.js` | Adds basic security-related HTTP response headers |
+
+#### Frontend Development
+
+The React frontend follows a component-based structure to improve maintainability and code organisation.
+
+Implemented pages and components include:
+
+- **Landing Page:** Introduces Hamro Sahar and its purpose.
+- **Login Page:** Provides the user interface for account login.
+- **Registration Page:** Allows users to enter their registration details and acknowledge the Terms and Conditions.
+- **Terms and Conditions:** Displays the application's terms and conditions.
+- **Forgot Password:** Provides a frontend demonstration of the password recovery interface. No password reset email is sent.
+- **Navigation and Footer:** Provides consistent navigation and branding across the application.
+- **Reusable UI Components:** Includes buttons, cards, form fields and feedback components.
+
+#### Frontend Structure
+
+```text
+frontend/
+  public/
+  src/
+    components/
+      landing/
+      layout/
+      ui/
+    pages/
+    services/
+    context/
+    controllers/
+    models/
+    routes/
+    utils/
+    App.jsx
+    main.jsx
+    index.css
+```
+
+### Running the Project
+
+#### Backend Setup
 
 ```bash
 cd backend
 npm install
-cp .env.example .env      # then fill in DB_PASSWORD and JWT_SECRET
-npm run dev               # creates the database and tables on first start
-npm run seed              # optional: sample admin, citizens and Kathmandu reports
+cp .env.example .env
 ```
 
-Generate a JWT secret:
+Configure the required database credentials and JWT secret in the `.env` file.
+
+Start the backend:
 
 ```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+npm run dev
 ```
 
-Seed logins (development only): `admin@hamrosahar.test / Admin12345` (ward admin),
-`sita@hamrosahar.test / Citizen12345` (citizen).
+#### Frontend Setup
 
-### API
+Open a separate terminal:
 
-| Method | Route | Who | What |
-|---|---|---|---|
-| POST | /api/auth/register | public | Create a citizen account |
-| POST | /api/auth/login | public | Log in, sets the cookie |
-| POST | /api/auth/logout | public | Clears the cookie |
-| GET | /api/auth/me | logged in | Current user |
-| GET | /api/reports | public | List reports. Filters: `category`, `status`, `ward_no`, `limit`, `offset` |
-| GET | /api/reports/nearby | public | Map. `lat`, `lng`, `radius_km` (default 2, max 20) plus the same filters, closest first |
-| GET | /api/reports/mine | logged in | My reports |
-| GET | /api/reports/:id | public | One report (hidden ones only for owner / admin) |
-| POST | /api/reports | logged in | Create a report |
-| PUT | /api/reports/:id | owner | Edit own report while it is Pending |
-| PATCH | /api/reports/:id/status | ward admin | Pending / In Progress / Resolved |
-| DELETE | /api/reports/:id | owner or admin | Owners can withdraw only while Pending |
-
-`0.0-Notes/api-tests.http` has a ready request for each route (VS Code REST Client).
-
-### Folder structure
-
-```
-backend/
-  server.js
-  src/
-    config/       db.js, initDb.js
-    controllers/  authController.js, reportController.js
-    data/         seedReports.js
-    middleware/   auth.js, cors.js, errorHandler.js, logger.js, notFound.js
-    models/       userModel.js, reportModel.js
-    routes/       authRoutes.js, reportRoutes.js
-    scripts/      seedData.js, showUsers.js, showReports.js, resetDb.js
-    utils/        AppError.js, token.js, validator.js
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-### Not in Sprint 1 yet
+Open the local URL provided by Vite in your browser.
 
-Photo upload (Sprint 2, `photo_url` column is ready), upvotes and filters UI (Sprint 2),
-work orders (Sprint 3, `order_id` gets its foreign key then), verification and flag moderation (Sprint 4).
+### Sprint 2 Scope
+
+Sprint 2 establishes the backend middleware foundation and frontend user interface. The login and registration pages provide the frontend foundation; connecting these forms to the backend authentication API is part of Sprint 3.
+
+Advanced features such as upvoting, work orders, report verification and moderation are outside the scope of this sprint.
