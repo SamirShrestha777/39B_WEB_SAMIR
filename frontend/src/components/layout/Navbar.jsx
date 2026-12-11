@@ -1,0 +1,60 @@
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
+import Button from "../ui/Button.jsx";
+
+export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { user, logout, isLoading } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    try {
+      await logout();
+      closeMenu();
+      navigate("/");
+    } catch (error) {
+      window.alert(error.message || "Could not log out.");
+    }
+  }
+
+  const closeMenu = () => setMenuOpen(false);
+  const navClass = ({ isActive }) => `nav-link ${isActive ? "nav-link--active" : ""}`;
+
+  return (
+    <header className="site-header">
+      <div className="nav-shell">
+        <Link to="/" className="brand" onClick={closeMenu} aria-label="Hamro Sahar home">
+          <img src="/hamro-sahar-logo.webp" alt="" className="brand-logo" />
+          <span className="brand-copy"><strong>Hamro Sahar</strong><small>Snap, share, repair!</small></span>
+        </Link>
+
+        <button className="mobile-menu-toggle" onClick={() => setMenuOpen((open) => !open)} aria-label="Toggle navigation" aria-expanded={menuOpen}>
+          <span /><span /><span />
+        </button>
+
+        <nav className={`main-nav ${menuOpen ? "main-nav--open" : ""}`}>
+          <NavLink to="/" className={navClass} onClick={closeMenu}>Home</NavLink>
+          <NavLink to="/how-it-works" className={navClass} onClick={closeMenu}>How it works</NavLink>
+          {user && <NavLink to="/dashboard" className={navClass} onClick={closeMenu}>Explore issues</NavLink>}
+          {user && <NavLink to="/my-reports" className={navClass} onClick={closeMenu}>My reports</NavLink>}
+          {user?.role === "ward_admin" && <NavLink to="/admin" className={navClass} onClick={closeMenu}>Ward admin</NavLink>}
+          <div className="nav-actions">
+            {isLoading ? <span className="nav-loading">Checking session…</span> : user ? (
+              <>
+                <span className="nav-user">{user.full_name?.split(" ")[0]}</span>
+                <Button size="sm" variant="ghost" onClick={handleLogout}>Log out</Button>
+              </>
+            ) : (
+              <>
+                <Link className="nav-login" to="/login" onClick={closeMenu}>Log in</Link>
+                <Button size="sm" onClick={() => { closeMenu(); navigate("/register"); }}>Join the community</Button>
+              </>
+            )}
+          </div>
+        </nav>
+      </div>
+      <div className="project-disclaimer">A community study project · Not affiliated with any government office</div>
+    </header>
+  );
+}
