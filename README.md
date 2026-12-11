@@ -1,171 +1,294 @@
-# Hamro Sahar — Sprint 2 & Sprint 3 Submission
+# Hamro Sahar — Snap, share, repair!
 
-**Hamro Sahar: Snap, share, repair!** is a responsive civic issue reporting application for Kathmandu Valley. This submission extends the supplied Sprint 1 backend with the Sprint 2 assessment deliverables (backend middleware, React frontend structure, landing page, login, registration and Terms and Conditions) and the Sprint 3 deliverables (API-connected login/registration and an authenticated dashboard showing account details).
+**Hamro Sahar** is a civic issue reporting web application designed for residents of Kathmandu Valley. It allows citizens to report local problems such as potholes, damaged streetlights, garbage accumulation and water leaks, while enabling ward administrators to manage and update reported issues.
 
-## What is included
+This project was developed across three sprints, progressing from backend authentication and report management to frontend development, middleware implementation and full frontend-backend integration.
 
-### Sprint 2
-- Backend middleware is organised under `backend/src/middleware/`:
-  - `cors.js` — allow-listed frontend origin, credentialed cookie requests and OPTIONS preflight handling.
-  - `securityHeaders.js` — basic browser security response headers.
-  - `auth.js` — authentication, optional authentication and role authorization.
-  - `logger.js` — request logging.
-  - `notFound.js` — JSON 404 response for unknown API routes.
-  - `errorHandler.js` — centralised API error responses.
-- React frontend follows the requested component-oriented structure: `components/layout`, `components/landing`, `components/ui`, and `pages`, with context, controller, model, route, service and utility modules kept separate.
-- Hamro Sahar landing page.
-- Login page.
-- Register page with a required Terms and Conditions acknowledgement.
-- Terms and Conditions page and footer link.
-- Frontend-only Forgot Password page, linked from Login, with email validation and a demo confirmation (no reset email is sent).
-- Hamro Sahar logo asset used in the navbar, footer and browser favicon.
+## Project Overview
 
-### Sprint 3
-- Login connects to `POST /api/auth/login`.
-- Registration connects to `POST /api/auth/register`.
-- Session restoration connects to protected `GET /api/auth/me`.
-- Logout connects to `POST /api/auth/logout`.
-- Authenticated `/dashboard` displays the signed-in user's full name, role, email and account creation date/time, then shows the existing issue map and filters.
-- Ward admins are sent to `/admin` after login; their dashboard also displays the same account summary.
-- Authentication uses the backend's existing JWT `httpOnly` cookie. Frontend requests use `credentials: "include"`; the cookie is not read from JavaScript.
+- **Frontend:** React, Vite, JavaScript and CSS
+- **Backend:** Node.js and Express 5
+- **Database:** PostgreSQL
+- **Authentication:** JWT with httpOnly cookies
+- **Password Security:** bcryptjs
+- **Routing:** React Router
+- **Map Integration:** Leaflet
+- **Version Control:** Git and GitHub
 
-## Important source alignment
+# Sprint 1 — Backend Foundation and Core Functionality
 
-The uploaded Hamro Sahar Markdown describes a target stack that includes React, Supabase and Leaflet. The supplied Sprint 1 implementation archive contains an Express 5 + PostgreSQL backend with JWT cookies and Leaflet-compatible report APIs. This submission connects to the actual supplied backend API rather than inventing Supabase endpoints or replacing the database.
+Sprint 1 focused on establishing the backend infrastructure, implementing authentication and developing the core civic issue reporting functionality.
 
-The existing public registration endpoint creates **Citizen** accounts. Ward Admin accounts remain provisioned separately by the backend/seed data. The registration page sends the exact backend fields: `full_name`, `email`, `password`, and optional `ward_no`.
+### Features Implemented
 
-The backend login response now includes `created_at`. The protected `/api/auth/me` endpoint already returns the public user record including `created_at`. Dates are formatted for the `Asia/Kathmandu` time zone in the dashboard.
+- Set up the Node.js and Express 5 backend.
+- Configured PostgreSQL database connectivity and database initialisation.
+- Implemented user registration and login.
+- Added password hashing using bcryptjs.
+- Implemented JWT-based authentication using httpOnly cookies.
+- Added logout and authenticated user session endpoints.
+- Implemented Citizen and Ward Admin roles.
+- Developed report creation, retrieval, updating and deletion.
+- Added report status management for ward administrators.
+- Implemented report filtering by category, status and ward.
+- Added nearby report retrieval using geographical coordinates.
+- Prepared sample users and Kathmandu Valley report data for development.
 
-## Project structure
+### Backend API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Register a citizen |
+| POST | `/api/auth/login` | Authenticate a user |
+| POST | `/api/auth/logout` | Log out and clear the cookie |
+| GET | `/api/auth/me` | Retrieve the authenticated user |
+| GET | `/api/reports` | Retrieve reports with filters |
+| GET | `/api/reports/nearby` | Retrieve nearby reports |
+| GET | `/api/reports/mine` | Retrieve the user's reports |
+| GET | `/api/reports/:id` | Retrieve a specific report |
+| POST | `/api/reports` | Create a report |
+| PUT | `/api/reports/:id` | Update an owned pending report |
+| PATCH | `/api/reports/:id/status` | Update report status as a Ward Admin |
+| DELETE | `/api/reports/:id` | Delete or withdraw a report |
+
+# Sprint 2 — Backend Middleware and Frontend Development
+
+Sprint 2 focused on improving backend organisation and security while developing the React frontend and its main user-facing pages.
+
+### Backend Middleware
+
+Middleware was organised under `backend/src/middleware/`.
+
+| File | Purpose |
+|---|---|
+| `auth.js` | Authentication, optional authentication and role authorisation |
+| `cors.js` | Configures allowed frontend origins and credentialed requests |
+| `logger.js` | Logs incoming HTTP requests |
+| `notFound.js` | Handles undefined API routes |
+| `errorHandler.js` | Centralised API error handling |
+| `securityHeaders.js` | Adds security-related HTTP response headers |
+
+### Frontend Features
+
+- Developed the React and Vite frontend structure.
+- Created the Hamro Sahar landing page.
+- Implemented the Login page.
+- Developed the Registration page with form validation.
+- Added required Terms and Conditions acknowledgement during registration.
+- Created a Terms and Conditions page.
+- Implemented a frontend-only Forgot Password demonstration.
+- Added reusable navigation and footer components.
+- Created reusable UI components such as buttons, cards, form fields and feedback messages.
+- Integrated Hamro Sahar branding and logo assets.
+- Organised frontend pages, components, services, context, controllers, models, routes and utilities.
+
+### Frontend Structure
 
 ```text
-Hamro_Sahar_Sprint2_3_Updated/
-├── backend/
-│   ├── server.js
-│   ├── .env.example
-│   └── src/
-│       ├── config/
-│       ├── controllers/
-│       ├── data/
-│       ├── middleware/
-│       ├── models/
-│       ├── routes/
-│       ├── scripts/
-│       └── utils/
-├── frontend/
-│   ├── .env.example
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.js
-│   └── src/
-│       ├── components/
-│       │   ├── auth/          # auth-specific reusable UI, if needed
-│       │   ├── layout/        # Layout, Navbar, Footer, ScrollToTop
-│       │   ├── landing/       # landing-page sections
-│       │   └── ui/            # reusable UI components and cards
-│       ├── context/           # authentication state
-│       ├── controllers/       # frontend event/application logic
-│       ├── models/            # validation and domain constants
-│       ├── pages/             # route-level pages
-│       ├── routes/            # React Router configuration
-│       ├── services/          # backend API requests
-│       ├── utils/             # formatting and browser utilities
-│       ├── App.jsx
-│       ├── index.css
-│       └── main.jsx
-├── 0.0-Notes/
-├── .gitignore
-└── README.md
+frontend/
+└── src/
+    ├── components/
+    │   ├── landing/
+    │   ├── layout/
+    │   └── ui/
+    ├── context/
+    ├── controllers/
+    ├── models/
+    ├── pages/
+    ├── routes/
+    ├── services/
+    ├── utils/
+    ├── App.jsx
+    ├── main.jsx
+    └── index.css
 ```
 
-## Routes
+# Sprint 3 — Authentication Integration and Dashboard Development
+
+Sprint 3 focused on connecting the React frontend to the existing backend APIs and implementing authenticated user experiences.
+
+### Authentication Integration
+
+- Connected Login to `POST /api/auth/login`.
+- Connected Registration to `POST /api/auth/register`.
+- Implemented session restoration using `GET /api/auth/me`.
+- Integrated Logout using `POST /api/auth/logout`.
+- Implemented global authentication state management.
+- Added protected routes for authenticated users.
+- Implemented role-based access for Citizens and Ward Admins.
+- Configured credentialed frontend API requests to support JWT httpOnly cookies.
+
+### Dashboard Development
+
+- Created the authenticated Citizen dashboard.
+- Implemented a Ward Admin dashboard.
+- Displayed the signed-in user's full name, email and role.
+- Added account creation date and time.
+- Implemented role-based navigation after login.
+- Integrated the existing issue map and report filters into the dashboard.
+
+### Report Management Integration
+
+- Connected frontend report screens to existing backend report endpoints.
+- Created reusable report cards and status badges.
+- Implemented report submission and personal report management pages.
+- Added individual report detail pages.
+- Integrated Leaflet-based interactive report mapping.
+- Added browser geolocation functionality.
+- Organised report-related frontend models, controllers, services and utilities.
+
+# Important Technical Implementation Notes
+
+The supplied Sprint 1 backend uses **Express 5 and PostgreSQL**, with JWT authentication through httpOnly cookies. Although an earlier project specification described Supabase as a target technology, this implementation uses the existing backend and database rather than replacing them.
+
+Public registration creates Citizen accounts. Ward Admin accounts are provisioned separately through backend development data.
+
+The registration page sends the backend fields:
+
+- `full_name`
+- `email`
+- `password`
+- `ward_no` (optional)
+
+The login response includes `created_at`, and the authenticated user endpoint returns the account information required by the dashboard.
+
+Dashboard dates are formatted using the `Asia/Kathmandu` time zone.
+
+# Application Routes
 
 | Route | Page | Access |
 |---|---|---|
 | `/` | Landing | Public |
 | `/how-it-works` | How It Works | Public |
 | `/login` | Login | Public |
-| `/forgot-password` | Forgot Password (frontend demo) | Public |
 | `/register` | Register | Public |
+| `/forgot-password` | Forgot Password Demo | Public |
 | `/terms-and-conditions` | Terms and Conditions | Public |
-| `/dashboard` | Issue dashboard + account summary | Signed in |
-| `/report/new` | Create a report | Signed in |
-| `/my-reports` | My reports | Signed in |
-| `/reports/:id` | Report detail | Public |
-| `/admin` | Ward report management + account summary | Ward Admin |
+| `/dashboard` | Citizen Dashboard | Signed in |
+| `/report/new` | Create a Report | Signed in |
+| `/my-reports` | My Reports | Signed in |
+| `/reports/:id` | Report Details | Public |
+| `/admin` | Ward Admin Dashboard | Ward Admin |
 
-## Run locally (Windows PowerShell)
+# Running the Project Locally
 
-### 1. Backend
+## Prerequisites
+
+- Node.js and npm
+- PostgreSQL
+- Git
+
+## 1. Backend Setup
 
 Open a terminal at the project root:
 
-```powershell
+```bash
 cd backend
 npm install
+```
+
+Create a local environment file:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell, use:
+
+```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `backend/.env` with the PostgreSQL settings on your machine and a long random JWT secret. Keep this file private and do not commit it. Set:
+Configure the PostgreSQL credentials and JWT secret in `backend/.env`. Keep this file private and never commit it.
+
+Set the frontend origin:
 
 ```env
 CLIENT_URL=http://localhost:5173
 ```
 
-Then start the API:
+Start the backend:
 
-```powershell
+```bash
 npm run dev
 ```
 
-The backend creates the database/tables on start when the configured PostgreSQL account has permission. To add local demo users and issue records, open a second backend terminal and run:
+The backend initialises the database and tables on startup when the configured PostgreSQL account has the required permissions.
 
-```powershell
+### Optional Development Seed Data
+
+To create sample users and report records, open another backend terminal:
+
+```bash
 cd backend
 npm run seed
 ```
 
-Development seed accounts (local demo only):
-- Ward Admin: `admin@hamrosahar.test` / `Admin12345`
-- Citizen: `sita@hamrosahar.test` / `Citizen12345`
-- Citizen: `ram@hamrosahar.test` / `Citizen12345`
+Development login accounts:
 
-### 2. Frontend
+| Role | Email | Password |
+|---|---|---|
+| Ward Admin | `admin@hamrosahar.test` | `Admin12345` |
+| Citizen | `sita@hamrosahar.test` | `Citizen12345` |
+| Citizen | `ram@hamrosahar.test` | `Citizen12345` |
 
-Open a second terminal at the project root:
+These accounts are for local development and demonstration only.
 
-```powershell
+## 2. Frontend Setup
+
+Open a separate terminal at the project root:
+
+```bash
 cd frontend
 npm install
-Copy-Item .env.example .env
-npm run dev
 ```
 
-Open `http://localhost:5173`.
-
-`frontend/.env` should contain:
+Create `frontend/.env` and configure:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8000
 ```
 
-The backend `CLIENT_URL` must match the frontend origin exactly. The backend's cookie uses `httpOnly`, `SameSite=Lax` and `secure` in production; local `localhost` development uses HTTP.
+Start the frontend:
 
-## Current API endpoints used by the frontend
+```bash
+npm run dev
+```
 
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `POST /api/auth/logout`
-- `GET /api/auth/me`
-- Existing report endpoints under `/api/reports/*`
+Open the Vite development URL:
 
-## Scope note
+`http://localhost:5173`
 
-This ZIP completes the specified module Sprint 2 and Sprint 3 deliverables for Hamro Sahar. It does not add an email-reset flow, file upload route, upvote endpoints, work-order endpoints, repair-proof storage, citizen verification, flag moderation or analytics APIs. Those remain separate project features from the Hamro Sahar product roadmap and must be implemented in their respective sprints before the frontend can connect to them.
+Ensure that the backend `CLIENT_URL` matches the frontend origin exactly.
 
-The Terms and Conditions page is project-use guidance for this academic prototype, not legal advice or an official government policy. Hamro Sahar is not officially affiliated with a government office, and submitting a report here does not notify the authorities.
+## Authentication and Security
 
-### Forgot password (frontend demo)
+- Passwords are hashed before storage.
+- JWT authentication uses httpOnly cookies.
+- Frontend API requests use `credentials: "include"`.
+- The authentication cookie is not accessed directly through JavaScript.
+- Protected routes restrict access to authenticated users.
+- Role-based authorisation separates Citizen and Ward Admin functionality.
+- Environment files containing secrets must remain private.
 
-The login page links to `/forgot-password`. The page validates the email address and displays a clear demo confirmation. It is frontend-only: no password-reset email is sent and no backend reset endpoint is called.
+# Project Scope and Future Development
+
+The three sprints establish the backend foundation, frontend structure and integrated authentication and reporting experience.
+
+The following features remain outside the implemented scope unless separately developed:
+
+- Photo upload and storage.
+- Report upvoting.
+- Work order creation and management.
+- Repair verification and proof storage.
+- Report flagging and moderation.
+- Advanced analytics and reporting.
+
+The Forgot Password page is a frontend demonstration only. It validates the email address and displays a confirmation message; it does not send an email or call a password-reset backend endpoint.
+
+The Terms and Conditions page provides guidance for this academic prototype. Hamro Sahar is not officially affiliated with a government office, and submitting a report through the application does not automatically notify government authorities.
+
+---
+
+**Hamro Sahar — Snap, share, repair!**  
+*Developed as part of the ST5007CEM Web Development module.*
