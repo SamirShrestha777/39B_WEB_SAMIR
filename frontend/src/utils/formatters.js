@@ -1,4 +1,4 @@
-import { categoryLabel } from "../models/reportModel.js";
+import { categoryLabel } from "../utils/reportHelpers.js";
 
 export function formatDate(value) {
   if (!value) return "Date unavailable";
@@ -7,6 +7,7 @@ export function formatDate(value) {
   return new Intl.DateTimeFormat("en-NP", {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: "Asia/Kathmandu",
   }).format(date);
 }
 
