@@ -1,30 +1,30 @@
-import { reportService } from "../services/reportService.js";
-import { cleanReportPayload } from "../models/reportModel.js";
+import { reportApi } from "../api/reports.js";
+import { cleanReportPayload } from "../utils/reportHelpers.js";
 
 const reportController = {
   list(filters = {}) {
-    return reportService.list(filters);
+    return reportApi.list(filters);
   },
   nearby(params) {
-    return reportService.nearby(params);
+    return reportApi.nearby(params);
   },
   mine() {
-    return reportService.mine();
+    return reportApi.mine();
   },
   get(id) {
-    return reportService.getById(id);
+    return reportApi.getById(id);
   },
   create(values) {
-    return reportService.create(cleanReportPayload(values));
+    return reportApi.create(cleanReportPayload(values));
   },
   update(id, values) {
-    return reportService.update(id, cleanReportPayload(values));
+    return reportApi.update(id, cleanReportPayload(values));
   },
   updateStatus(id, status) {
-    return reportService.updateStatus(id, status);
+    return reportApi.updateStatus(id, status);
   },
   remove(id) {
-    return reportService.remove(id);
+    return reportApi.remove(id);
   },
 };
 

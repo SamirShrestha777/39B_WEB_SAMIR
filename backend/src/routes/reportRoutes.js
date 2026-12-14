@@ -9,7 +9,7 @@ import {
     changeStatus,
     remove,
 } from "../controllers/reportController.js";
-import { requireAuth, requireRole, optionalAuth } from "../middleware/auth.js";
+import { requireAuth, requireRole, optionalAuth } from "../middleware/authMiddleware.js";
 
 const router = Router();
 

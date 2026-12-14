@@ -5,10 +5,10 @@ import FormField from "../components/ui/FormField.jsx";
 import StatusBadge from "../components/ui/StatusBadge.jsx";
 import { ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
 import reportController from "../controllers/reportController.js";
-import { REPORT_STATUSES, REPORT_CATEGORIES } from "../models/reportModel.js";
+import { REPORT_STATUSES, REPORT_CATEGORIES } from "../utils/reportHelpers.js";
 import { formatDate } from "../utils/formatters.js";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../hooks/useAuth.js";
 import AccountSummary from "../components/ui/AccountSummary.jsx";
 
 export default function AdminDashboard() {
@@ -38,6 +38,17 @@ export default function AdminDashboard() {
     active: reports.filter((r) => r.status === "In Progress").length,
     resolved: reports.filter((r) => r.status === "Resolved").length,
   }), [reports]);
+
+  async function deleteReport(report) {
+    if (!window.confirm(`Permanently delete "${report.title}"? This action cannot be undone.`)) return;
+    setError("");
+    try {
+      await reportController.remove(report.report_id);
+      setReports((current) => current.filter((item) => item.report_id !== report.report_id));
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
 
   async function updateStatus(report, status) {
     setUpdating(report.report_id); setError("");
@@ -70,7 +81,7 @@ export default function AdminDashboard() {
             {reports.map((report) => (
               <Card className="admin-report-row" key={report.report_id}>
                 <div className="admin-report-main"><span className="eyebrow">{report.category.replaceAll("_", " ")} · {report.ward_no ? `Ward ${report.ward_no}` : "Ward unknown"}</span><Link to={`/reports/${report.report_id}`}><h3>{report.title}</h3></Link><p>{report.description || "No description provided."}</p><small>Submitted by {report.reporter_name || "resident"} · {formatDate(report.created_at)}</small></div>
-                <div className="admin-report-controls"><StatusBadge status={report.status} /><FormField label="Update status" as="select" value={report.status} disabled={updating === report.report_id} onChange={(e) => updateStatus(report, e.target.value)}>{REPORT_STATUSES.map((s) => <option key={s}>{s}</option>)}</FormField></div>
+                <div className="admin-report-controls"><StatusBadge status={report.status} /><FormField label="Update status" as="select" value={report.status} disabled={updating === report.report_id} onChange={(e) => updateStatus(report, e.target.value)}>{REPORT_STATUSES.map((s) => <option key={s}>{s}</option>)}</FormField><Button size="sm" variant="danger" onClick={() => deleteReport(report)}>Delete report</Button></div>
               </Card>
             ))}
           </div>
