@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useEffect, useMemo, useState } from "react";
 import authController from "../controllers/authController.js";
 
-const AuthContext = createContext(null);
+export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -34,6 +34,11 @@ export function AuthProvider({ children }) {
     async register(details) {
       return authController.register(details);
     },
+    async updateProfile(details) {
+      const updatedUser = await authController.updateProfile(details);
+      setUser(updatedUser);
+      return updatedUser;
+    },
     async logout() {
       await authController.logout();
       setUser(null);
@@ -46,10 +51,4 @@ export function AuthProvider({ children }) {
   }), [user, isLoading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used within AuthProvider");
-  return context;
 }

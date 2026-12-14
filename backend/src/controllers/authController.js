@@ -1,13 +1,13 @@
 import bcrypt from "bcryptjs";
 import { AppError } from "../utils/AppError.js";
-import { validateRegister, validateLogin } from "../utils/validator.js";
+import { validateRegister, validateLogin, validateProfileUpdate } from "../utils/validator.js";
 import {
     signToken,
     COOKIE_NAME,
     cookieOptions,
     clearCookieOptions,
 } from "../utils/token.js";
-import { createUser, findByEmail } from "../models/userModel.js";
+import { createUser, findByEmail, updateUserProfile } from "../models/userModel.js";
 
 export async function register(req, res) {
     const error = validateRegister(req.body);
@@ -67,4 +67,32 @@ export function logout(req, res) {
 // requireAuth already loaded the user
 export function me(req, res) {
     res.json({ user: req.user });
+}
+
+
+// Update only the authenticated user's own public profile fields.
+export async function updateMe(req, res) {
+    const error = validateProfileUpdate(req.body);
+    if (error) {
+        throw new AppError(error, 400);
+    }
+
+    const fullName = req.body.full_name.trim();
+    const email = req.body.email.trim().toLowerCase();
+    const wardNo = req.body.ward_no === undefined || req.body.ward_no === ""
+        ? null
+        : req.body.ward_no;
+
+    const existing = await findByEmail(email);
+    if (existing && existing.user_id !== req.user.user_id) {
+        throw new AppError("Email already registered to another account", 409);
+    }
+
+    const user = await updateUserProfile(req.user.user_id, {
+        full_name: fullName,
+        email,
+        ward_no: wardNo === null ? null : Number(wardNo),
+    });
+
+    res.json({ message: "Profile updated successfully", user });
 }
