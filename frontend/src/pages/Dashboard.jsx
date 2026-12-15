@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 import Button from "../components/ui/Button.jsx";
 import AccountSummary from "../components/ui/AccountSummary.jsx";
 import FormField from "../components/ui/FormField.jsx";
-import ReportCard from "../components/ui/ReportCard.jsx";
-import ReportMap from "../components/ui/ReportMap.jsx";
+import ReportCard from "../components/reports/ReportCard.jsx";
+import ReportMap from "../components/reports/ReportMap.jsx";
 import { EmptyState, ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
 import reportController from "../controllers/reportController.js";
-import { DEFAULT_MAP_CENTER, REPORT_CATEGORIES, REPORT_STATUSES } from "../models/reportModel.js";
+import { DEFAULT_MAP_CENTER, REPORT_CATEGORIES, REPORT_STATUSES } from "../utils/reportHelpers.js";
 import { getCurrentPosition } from "../utils/geolocation.js";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../hooks/useAuth.js";
 
 export default function Dashboard() {
   const { user } = useAuth();
