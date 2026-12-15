@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext.jsx";
+import { useAuth } from "../../hooks/useAuth.js";
 import Button from "../ui/Button.jsx";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout, isLoading } = useAuth();
   const navigate = useNavigate();
+  const dashboardPath = user?.role === "ward_admin" ? "/admin" : "/dashboard";
 
   async function handleLogout() {
     try {
@@ -36,9 +37,9 @@ export default function Navbar() {
         <nav className={`main-nav ${menuOpen ? "main-nav--open" : ""}`}>
           <NavLink to="/" className={navClass} onClick={closeMenu}>Home</NavLink>
           <NavLink to="/how-it-works" className={navClass} onClick={closeMenu}>How it works</NavLink>
-          {user && <NavLink to="/dashboard" className={navClass} onClick={closeMenu}>Explore issues</NavLink>}
+          {user && <NavLink to={dashboardPath} className={navClass} onClick={closeMenu}>Dashboard</NavLink>}
           {user && <NavLink to="/my-reports" className={navClass} onClick={closeMenu}>My reports</NavLink>}
-          {user?.role === "ward_admin" && <NavLink to="/admin" className={navClass} onClick={closeMenu}>Ward admin</NavLink>}
+          {user && <NavLink to="/profile" className={navClass} onClick={closeMenu}>My profile</NavLink>}
           <div className="nav-actions">
             {isLoading ? <span className="nav-loading">Checking session…</span> : user ? (
               <>
