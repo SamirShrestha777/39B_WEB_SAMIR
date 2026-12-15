@@ -1,13 +1,13 @@
 {
   "name": "hamro-sahar-backend",
   "version": "1.0.0",
-  "description": "Hamro Sahar - Snap, share, repair! Sprint 1: authentication, map and report CRUD",
+  "description": "Hamro Sahar - Snap, share, repair! Sprint 4: authentication, report CRUD/RBAC and profile management",
   "license": "ISC",
   "author": "Samir Shrestha",
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node src/scripts/seedData.js",

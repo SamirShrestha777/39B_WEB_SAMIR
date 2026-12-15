@@ -25,13 +25,6 @@ app.get("/", (req, res) => {
   res.send("Hamro Sahar backend says hello! Snap, share, repair!");
 });
 
-app.get("/api/health", (req, res) => {
-  res.json({
-    status: "ok",
-    message: "Server is healthy",
-  });
-});
-
 app.get("/api/about", (req, res) => {
   res.json({
     project: "Hamro Sahar",

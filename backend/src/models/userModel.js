@@ -38,3 +38,15 @@ RETURNING ${PUBLIC_COLUMNS}`,
     );
     return result.rows[0];
 }
+
+
+export async function updateUserProfile(userId, { full_name, email, ward_no }) {
+    const result = await pool.query(
+        `UPDATE users
+         SET full_name = $1, email = $2, ward_no = $3
+         WHERE user_id = $4
+         RETURNING ${PUBLIC_COLUMNS}`,
+        [full_name, email, ward_no, userId],
+    );
+    return result.rows[0];
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Card from "../components/ui/Card.jsx";
 import StatusBadge from "../components/ui/StatusBadge.jsx";
-import ReportMap from "../components/ui/ReportMap.jsx";
+import ReportMap from "../components/reports/ReportMap.jsx";
 import Button from "../components/ui/Button.jsx";
 import { ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
 import reportController from "../controllers/reportController.js";

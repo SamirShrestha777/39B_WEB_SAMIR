@@ -3,10 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import Button from "../components/ui/Button.jsx";
 import FormField from "../components/ui/FormField.jsx";
 import Card from "../components/ui/Card.jsx";
-import { MapPicker } from "../components/ui/ReportMap.jsx";
+import { MapPicker } from "../components/reports/ReportMap.jsx";
 import { ErrorNotice } from "../components/ui/Feedback.jsx";
 import reportController from "../controllers/reportController.js";
-import { REPORT_CATEGORIES, DEFAULT_MAP_CENTER } from "../models/reportModel.js";
+import { REPORT_CATEGORIES, DEFAULT_MAP_CENTER } from "../utils/reportHelpers.js";
 import { getCurrentPosition } from "../utils/geolocation.js";
 
 export default function ReportIssue() {

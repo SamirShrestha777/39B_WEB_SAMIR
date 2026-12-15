@@ -23,10 +23,10 @@ export function validateRegister(body) {
     ) {
         return "Full name, email and password are required";
     }
-    if (full_name.trim().length < 2) {
-        return "Full name must be at least 2 characters";
+    if (full_name.trim().length < 2 || full_name.trim().length > 100) {
+        return "Full name must be between 2 and 100 characters";
     }
-    if (!EMAIL_REGEX.test(email.trim())) {
+    if (email.trim().length > 255 || !EMAIL_REGEX.test(email.trim())) {
         return "Email is not valid";
     }
     if (password.length < 8) {
@@ -50,6 +50,30 @@ export function validateLogin(body) {
         !password
     ) {
         return "Email and password are required";
+    }
+    if (email.trim().length > 255 || !EMAIL_REGEX.test(email.trim())) {
+        return "Email is not valid";
+    }
+    if (password.length > 72) {
+        return "Password must be at most 72 characters";
+    }
+    return null;
+}
+
+// A signed-in user may update only their own public profile fields.
+export function validateProfileUpdate(body) {
+    const { full_name, email, ward_no } = body ?? {};
+    if (typeof full_name !== "string" || typeof email !== "string") {
+        return "Full name and email are required";
+    }
+    if (full_name.trim().length < 2 || full_name.trim().length > 100) {
+        return "Full name must be between 2 and 100 characters";
+    }
+    if (email.trim().length > 255 || !EMAIL_REGEX.test(email.trim())) {
+        return "Email is not valid";
+    }
+    if (ward_no !== undefined && ward_no !== null && ward_no !== "" && !isWard(ward_no)) {
+        return "Ward number must be a whole number between 1 and 35";
     }
     return null;
 }

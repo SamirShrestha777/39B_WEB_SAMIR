@@ -15,6 +15,13 @@ Content-Type: application/json
 ### Me
 GET {{base}}/api/auth/me
 
+
+### Update my profile (must be logged in)
+PUT {{base}}/api/auth/me
+Content-Type: application/json
+
+{ "full_name": "Test User Updated", "email": "test.updated@example.com", "ward_no": 10 }
+
 ### Logout
 POST {{base}}/api/auth/logout
 

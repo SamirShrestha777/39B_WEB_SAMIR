@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "../components/layout/Layout.jsx";
-import ProtectedRoute from "../components/ui/ProtectedRoute.jsx";
+import GuestRoute from "./GuestRoute.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
 import Landing from "../pages/Landing.jsx";
 import HowItWorks from "../pages/HowItWorks.jsx";
 import Login from "../pages/Login.jsx";
@@ -12,27 +13,31 @@ import ReportIssue from "../pages/ReportIssue.jsx";
 import MyReports from "../pages/MyReports.jsx";
 import ReportDetails from "../pages/ReportDetails.jsx";
 import AdminDashboard from "../pages/AdminDashboard.jsx";
+import Profile from "../pages/Profile.jsx";
+import EditProfile from "../pages/EditProfile.jsx";
 import NotFound from "../pages/NotFound.jsx";
 
 export default function AppRoutes() {
-    return (
-        <Routes>
-            <Route element={<Layout />}>
-                <Route path="/" element={<Landing />} />
-                <Route path="/how-it-works" element={<HowItWorks />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Landing />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
+        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
 
-                <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-                <Route path="/report/new" element={<ProtectedRoute><ReportIssue /></ProtectedRoute>} />
-                <Route path="/my-reports" element={<ProtectedRoute><MyReports /></ProtectedRoute>} />
-                <Route path="/reports/:id" element={<ReportDetails />} />
-                <Route path="/admin" element={<ProtectedRoute requiredRole="ward_admin"><AdminDashboard /></ProtectedRoute>} />
-                <Route path="/home" element={<Navigate to="/dashboard" replace />} />
-                <Route path="*" element={<NotFound />} />
-            </Route>
-        </Routes>
-    );
+        <Route path="/dashboard" element={<ProtectedRoute requiredRole="citizen"><Dashboard /></ProtectedRoute>} />
+        <Route path="/report/new" element={<ProtectedRoute><ReportIssue /></ProtectedRoute>} />
+        <Route path="/my-reports" element={<ProtectedRoute><MyReports /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/profile/edit" element={<ProtectedRoute><EditProfile /></ProtectedRoute>} />
+        <Route path="/reports/:id" element={<ReportDetails />} />
+        <Route path="/admin" element={<ProtectedRoute requiredRole="ward_admin"><AdminDashboard /></ProtectedRoute>} />
+        <Route path="/home" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
 }
