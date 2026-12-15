@@ -2,7 +2,7 @@
 
 **Hamro Sahar** is a civic issue reporting web application designed for residents of Kathmandu Valley. It allows citizens to report local problems such as potholes, damaged streetlights, garbage accumulation and water leaks, while enabling ward administrators to manage and update reported issues.
 
-This project was developed across three sprints, progressing from backend authentication and report management to frontend development, middleware implementation and full frontend-backend integration.
+This project is being developed through iterative sprints. Sprint 1 established backend authentication and report management, Sprint 2 developed the frontend and middleware, Sprint 3 integrated authenticated user experiences, and Sprint 4 aligned the folder structure, added profile management and strengthened CRUD/RBAC demonstration.
 
 ## Project Overview
 
@@ -42,6 +42,7 @@ Sprint 1 focused on establishing the backend infrastructure, implementing authen
 | POST | `/api/auth/login` | Authenticate a user |
 | POST | `/api/auth/logout` | Log out and clear the cookie |
 | GET | `/api/auth/me` | Retrieve the authenticated user |
+| PUT | `/api/auth/me` | Update the authenticated user’s public profile fields |
 | GET | `/api/reports` | Retrieve reports with filters |
 | GET | `/api/reports/nearby` | Retrieve nearby reports |
 | GET | `/api/reports/mine` | Retrieve the user's reports |
@@ -61,7 +62,7 @@ Middleware was organised under `backend/src/middleware/`.
 
 | File | Purpose |
 |---|---|
-| `auth.js` | Authentication, optional authentication and role authorisation |
+| `authMiddleware.js` | Authentication, optional authentication and role authorisation |
 | `cors.js` | Configures allowed frontend origins and credentialed requests |
 | `logger.js` | Logs incoming HTTP requests |
 | `notFound.js` | Handles undefined API routes |
@@ -80,23 +81,33 @@ Middleware was organised under `backend/src/middleware/`.
 - Added reusable navigation and footer components.
 - Created reusable UI components such as buttons, cards, form fields and feedback messages.
 - Integrated Hamro Sahar branding and logo assets.
-- Organised frontend pages, components, services, context, controllers, models, routes and utilities.
+- Organised frontend pages, components, API modules, context, controllers, hooks, routes and utilities. The Sprint 4 folder-structure update is documented below.
 
 ### Frontend Structure
 
 ```text
 frontend/
 └── src/
+    ├── api/
+    │   ├── auth.js
+    │   ├── client.js
+    │   └── reports.js
     ├── components/
+    │   ├── auth/
     │   ├── landing/
     │   ├── layout/
+    │   ├── reports/
     │   └── ui/
     ├── context/
+    │   └── AuthContext.jsx
     ├── controllers/
-    ├── models/
+    ├── hooks/
+    │   └── useAuth.js
     ├── pages/
     ├── routes/
-    ├── services/
+    │   ├── AppRoutes.jsx
+    │   ├── GuestRoute.jsx
+    │   └── ProtectedRoute.jsx
     ├── utils/
     ├── App.jsx
     ├── main.jsx
@@ -135,7 +146,56 @@ Sprint 3 focused on connecting the React frontend to the existing backend APIs a
 - Added individual report detail pages.
 - Integrated Leaflet-based interactive report mapping.
 - Added browser geolocation functionality.
-- Organised report-related frontend models, controllers, services and utilities.
+- Organised report-related frontend API modules, controllers, helper functions and utilities.
+
+
+# Sprint 4 — Folder Structure, Profile Management and CRUD/RBAC Completion
+
+Sprint 4 aligns the project structure with the Web Development 39B class reference while retaining Hamro Sahar's existing React/Express/PostgreSQL implementation.
+
+### Frontend Structure Updates
+
+- Moved frontend API communication into `frontend/src/api/` (`client.js`, `auth.js`, and `reports.js`) to match the class reference.
+- Added `frontend/src/hooks/useAuth.js` as the shared authentication hook while retaining `context/AuthContext.jsx` as the provider.
+- Added separate `GuestRoute` and `ProtectedRoute` components under `frontend/src/routes/`.
+- Organised report-specific components under `components/reports/` and authentication layout components under `components/auth/`.
+- Moved authentication validation and report helper definitions into `frontend/src/utils/`.
+- Retained project-specific controllers because the existing pages use them to keep application logic separate from presentation.
+
+### Profile Management
+
+- Added a profile page for both Citizens and Ward Administrators.
+- Added an Edit Profile page for a user's own name, email address and optional ward number.
+- Added authenticated `PUT /api/auth/me` for updating the currently signed-in user's profile.
+- Backend validation checks name, email and ward number; duplicate email addresses are rejected.
+- The API only updates public profile fields. Users cannot change their role, user ID, account creation date or password through this endpoint.
+
+### Report CRUD and RBAC
+
+The application already contains a complete report CRUD flow, so Sprint 4 retains and demonstrates it rather than creating a duplicate module:
+
+| CRUD operation | Frontend | Backend endpoint |
+|---|---|---|
+| Create | Report submission page | `POST /api/reports` |
+| Retrieve | Dashboard, My Reports, report details and admin queue | `GET /api/reports`, `/mine`, and `/:id` |
+| Update | Edit a Citizen's own Pending report; Ward Admin changes status | `PUT /api/reports/:id`, `PATCH /api/reports/:id/status` |
+| Delete | Withdraw own Pending report; Ward Admin can delete reports from the admin queue | `DELETE /api/reports/:id` |
+
+RBAC is enforced on the backend, not only by hiding frontend controls:
+
+- Report creation requires an authenticated account.
+- Citizens can edit or withdraw only their own reports while the status is Pending.
+- Ward Administrators can update report status and delete reports.
+- Only Ward Administrators can access the `/admin` page and the status-update endpoint.
+- The profile update endpoint always uses the authenticated user's ID; it does not accept a target user ID from the client.
+
+### Authentication Validation
+
+- Login and registration perform frontend validation before submitting requests.
+- Registration checks name length, email format, password length, password confirmation and ward number.
+- Backend validation repeats important checks before database writes.
+- The public registration endpoint continues to create Citizen accounts only.
+- Added automated validation and RBAC checks using Node.js built-in tests (`npm test` in both frontend and backend folders).
 
 # Important Technical Implementation Notes
 
@@ -167,6 +227,8 @@ Dashboard dates are formatted using the `Asia/Kathmandu` time zone.
 | `/dashboard` | Citizen Dashboard | Signed in |
 | `/report/new` | Create a Report | Signed in |
 | `/my-reports` | My Reports | Signed in |
+| `/profile` | User Profile | Signed in |
+| `/profile/edit` | Edit User Profile | Signed in |
 | `/reports/:id` | Report Details | Public |
 | `/admin` | Ward Admin Dashboard | Ward Admin |
 
@@ -243,7 +305,7 @@ cd frontend
 npm install
 ```
 
-Create `frontend/.env` and configure:
+Create `frontend/.env` using `frontend/.env.example` and configure:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8000
@@ -273,7 +335,7 @@ Ensure that the backend `CLIENT_URL` matches the frontend origin exactly.
 
 # Project Scope and Future Development
 
-The three sprints establish the backend foundation, frontend structure and integrated authentication and reporting experience.
+The first four sprints establish the backend foundation, frontend structure, integrated authentication and reporting experience, folder organisation, profile management and demonstrated CRUD/RBAC.
 
 The following features remain outside the implemented scope unless separately developed:
 
@@ -292,3 +354,7 @@ The Terms and Conditions page provides guidance for this academic prototype. Ham
 
 **Hamro Sahar — Snap, share, repair!**  
 *Developed as part of the ST5007CEM Web Development module.*
+
+## Backend status in the browser console
+
+When the frontend starts, it automatically checks whether the backend is reachable by requesting the existing backend root route (`/`). Open the browser Developer Tools with **F12** and select **Console** to see either `Server Status: HEALTHY` or `Server Status: UNHEALTHY`, together with an expandable status object. This does not require opening or creating an `/api/health` endpoint.
