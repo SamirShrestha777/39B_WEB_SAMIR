@@ -9,6 +9,20 @@ function toQuery(params = {}) {
   return encoded ? `?${encoded}` : "";
 }
 
+function reportFormData(data) {
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (key === "photo") {
+      if (value) formData.append("photo", value);
+    } else if (value !== undefined && value !== null) {
+      formData.append(key, String(value));
+    } else {
+      formData.append(key, "");
+    }
+  });
+  return formData;
+}
+
 export const reportApi = {
   list(filters = {}) {
     return apiRequest(`/api/reports${toQuery(filters)}`);
@@ -23,12 +37,14 @@ export const reportApi = {
     return apiRequest(`/api/reports/${encodeURIComponent(id)}`);
   },
   create(data) {
-    return apiRequest("/api/reports", { method: "POST", body: JSON.stringify(data) });
+    const body = data.photo ? reportFormData(data) : JSON.stringify(data);
+    return apiRequest("/api/reports", { method: "POST", body });
   },
   update(id, data) {
+    const body = data.photo ? reportFormData(data) : JSON.stringify(data);
     return apiRequest(`/api/reports/${encodeURIComponent(id)}`, {
       method: "PUT",
-      body: JSON.stringify(data),
+      body,
     });
   },
   updateStatus(id, status) {

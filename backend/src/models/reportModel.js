@@ -21,7 +21,9 @@ CHECK (moderation_status IN ('visible', 'hidden')),
 created_at TIMESTAMP NOT NULL DEFAULT NOW()
 )
 `);
-    // order_id gets its foreign key to work_orders in Sprint 3, photo_url is filled in Sprint 2
+    // Upgrade databases created before Sprint 5 without deleting existing report data.
+    await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS photo_url TEXT");
+    // order_id is reserved for a future work-order relationship; photo_url stores Sprint 5 report evidence paths.
     await pool.query(
         "CREATE INDEX IF NOT EXISTS idx_reports_location ON reports (latitude, longitude)",
     );
@@ -33,7 +35,8 @@ created_at TIMESTAMP NOT NULL DEFAULT NOW()
 const SELECT_REPORT = `
 SELECT r.report_id, r.user_id, u.full_name AS reporter_name, r.order_id,
 r.category, r.title, r.description, r.latitude, r.longitude, r.ward_no,
-r.photo_url, r.status, r.moderation_status, r.created_at
+r.photo_url, r.status, r.moderation_status, r.created_at,
+u.avatar_path AS reporter_avatar_path
 FROM reports r
 JOIN users u ON u.user_id = r.user_id`;
 
@@ -51,8 +54,8 @@ function filterSql(filters, params) {
 
 export async function createReport(userId, data) {
     const result = await pool.query(
-        `INSERT INTO reports (user_id, category, title, description, latitude, longitude, ward_no)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO reports (user_id, category, title, description, latitude, longitude, ward_no, photo_url)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING report_id`,
         [
             userId,
@@ -62,6 +65,7 @@ RETURNING report_id`,
             data.latitude,
             data.longitude,
             data.ward_no,
+            data.photo_url ?? null,
         ],
     );
     return findReportById(result.rows[0].report_id);
@@ -113,6 +117,7 @@ export async function listNearbyReports(lat, lng, radiusKm, filters, limit) {
 SELECT r.report_id, r.user_id, u.full_name AS reporter_name, r.order_id,
 r.category, r.title, r.description, r.latitude, r.longitude, r.ward_no,
 r.photo_url, r.status, r.moderation_status, r.created_at,
+u.avatar_path AS reporter_avatar_path,
 6371 * acos(LEAST(1, GREATEST(-1,
 cos(radians($1)) * cos(radians(r.latitude)) * cos(radians(r.longitude) - radians($2))
 + sin(radians($1)) * sin(radians(r.latitude))
@@ -135,8 +140,9 @@ export async function updateReport(id, data) {
     await pool.query(
         `UPDATE reports
 SET category = $1, title = $2, description = $3,
-latitude = $4, longitude = $5, ward_no = $6
-WHERE report_id = $7`,
+latitude = $4, longitude = $5, ward_no = $6,
+photo_url = COALESCE($7, photo_url)
+WHERE report_id = $8`,
         [
             data.category,
             data.title,
@@ -144,6 +150,7 @@ WHERE report_id = $7`,
             data.latitude,
             data.longitude,
             data.ward_no,
+            data.photo_url ?? null,
             id,
         ],
     );
