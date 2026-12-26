@@ -1,7 +1,7 @@
 {
   "name": "hamro-sahar-backend",
   "version": "1.0.0",
-  "description": "Hamro Sahar - Snap, share, repair! Sprint 4: authentication, report CRUD/RBAC and profile management",
+  "description": "Hamro Sahar - Snap, share, repair! Sprint 5: profile pictures, report comments, file uploads and Ward Announcements",
   "license": "ISC",
   "author": "Samir Shrestha",
   "type": "module",
@@ -21,6 +21,7 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {
