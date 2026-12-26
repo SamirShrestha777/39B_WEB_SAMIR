@@ -1,0 +1,945 @@
+{
+  "info": {
+    "_postman_id": "7f1e7d50-8a55-4aa1-a9f8-5f1275b9f501",
+    "name": "Hamro Sahar \u2014 Sprint 5 API Tests",
+    "description": "API coverage for authentication, profile pictures, report CRUD and evidence upload, comments CRUD, Ward Announcements CRUD and server information. Use the same baseUrl for the cookie session. Login as Citizen or Ward Admin before protected requests. For file fields, select a file from your local computer in Postman. Uploaded files are saved locally by the backend in backend/uploads; PostgreSQL stores relative paths. Built for Express 5 / PostgreSQL project.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "citizenEmail",
+      "value": "citizen@example.com"
+    },
+    {
+      "key": "citizenPassword",
+      "value": "ChangeMe123"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "ChangeMe123"
+    },
+    {
+      "key": "reportId",
+      "value": "1"
+    },
+    {
+      "key": "commentId",
+      "value": "1"
+    },
+    {
+      "key": "announcementId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Server information",
+      "item": [
+        {
+          "name": "Backend root",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/",
+            "description": "Checks that the Express server responds. No /api/health endpoint is used."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API information",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/about",
+            "description": "Returns the project and API version."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Citizen (profile picture required)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Public registration creates Citizen accounts only. In Body > form-data choose an image file for avatar (JPEG, PNG or WebP, max 2 MB).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "full_name",
+                  "type": "text",
+                  "description": "Citizen full name",
+                  "value": "Test Citizen"
+                },
+                {
+                  "key": "email",
+                  "type": "text",
+                  "description": "Unique email address",
+                  "value": "{{$randomEmail}}"
+                },
+                {
+                  "key": "password",
+                  "type": "text",
+                  "description": "At least 8 characters",
+                  "value": "{{citizenPassword}}"
+                },
+                {
+                  "key": "ward_no",
+                  "type": "text",
+                  "description": "Optional ward number 1\u201335",
+                  "value": "10"
+                },
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "description": "Required profile picture file; select a local image",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 201', function () { pm.expect([201]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Citizen",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Log in as a Citizen. Postman retains the token cookie automatically for subsequent requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{citizenEmail}}\",\n  \"password\": \"{{citizenPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get current user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Returns the authenticated user's public profile, including avatar_path.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update current user profile",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Updates only full_name, email and ward_no. User role and ID cannot be changed.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Updated Test Citizen\",\n  \"email\": \"{{citizenEmail}}\",\n  \"ward_no\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Ward Admin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Run this when testing Admin-only endpoints. Use the Admin credentials provisioned in the local seed/database. This replaces the active session cookie for this host.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout",
+            "description": "Clears the auth cookie. Run after testing the current role."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profile picture upload",
+      "item": [
+        {
+          "name": "Upload or replace profile picture",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/profile/avatar",
+            "description": "Authenticated user. In Body > form-data select an image file for avatar (JPEG/PNG/WebP, max 2 MB). File is stored locally under backend/uploads/avatars; only the relative path is stored in PostgreSQL.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "description": "Choose local JPEG, PNG or WebP image",
+                  "src": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete profile picture",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/profile/avatar",
+            "description": "Removes the current user's profile picture and clears avatar_path. The UI shows an initials fallback afterwards.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reports CRUD and nearby search",
+      "item": [
+        {
+          "name": "List public reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports",
+            "description": "Returns visible reports. Optional filters: category, status, ward_no, limit and offset."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List nearby reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/nearby?lat=27.7172&lng=85.3240&radius_km=10",
+            "description": "Find reports near supplied coordinates. Use Nepal coordinates. radius_km maximum is 20."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/mine",
+            "description": "\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get report by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/{{reportId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create report with optional image",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports",
+            "description": "Citizen or authenticated user. Body > form-data. The photo field is optional; if provided use JPEG/PNG/WebP up to 5 MB.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "type": "text",
+                  "description": "pothole, sinkhole, street_light, garbage, water_leak, other",
+                  "value": "pothole"
+                },
+                {
+                  "key": "title",
+                  "type": "text",
+                  "description": "3\u2013120 characters",
+                  "value": "Pothole near test location"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "description": "Optional report description",
+                  "value": "Large pothole affecting traffic"
+                },
+                {
+                  "key": "latitude",
+                  "type": "text",
+                  "description": "Latitude within Nepal",
+                  "value": "27.7172"
+                },
+                {
+                  "key": "longitude",
+                  "type": "text",
+                  "description": "Longitude within Nepal",
+                  "value": "85.3240"
+                },
+                {
+                  "key": "ward_no",
+                  "type": "text",
+                  "description": "Optional ward number",
+                  "value": "10"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "description": "Optional issue photograph, max 5 MB",
+                  "src": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Report created', function () { pm.expect(pm.response.code).to.eql(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); if (data.report?.report_id) pm.collectionVariables.set('reportId', data.report.report_id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update own Pending report",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/{{reportId}}",
+            "description": "Only the report owner can edit a Pending report. Use form-data if replacing photo; otherwise JSON is also accepted by the API.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category",
+                  "type": "text",
+                  "description": "Report category",
+                  "value": "pothole"
+                },
+                {
+                  "key": "title",
+                  "type": "text",
+                  "description": "Updated title",
+                  "value": "Updated pothole title"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "description": "Description",
+                  "value": "Updated report details"
+                },
+                {
+                  "key": "latitude",
+                  "type": "text",
+                  "description": "Latitude",
+                  "value": "27.7172"
+                },
+                {
+                  "key": "longitude",
+                  "type": "text",
+                  "description": "Longitude",
+                  "value": "85.3240"
+                },
+                {
+                  "key": "ward_no",
+                  "type": "text",
+                  "description": "Ward number",
+                  "value": "10"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "description": "Optional replacement photo",
+                  "src": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change report status (Ward Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/{{reportId}}/status",
+            "description": "Ward Admin only.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete report (owner pending or Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/{{reportId}}",
+            "description": "\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Report comments CRUD",
+      "item": [
+        {
+          "name": "List comments for report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/comments/reports/{{reportId}}",
+            "description": "Public for visible reports; response includes commenter name, role and commenter_avatar_path."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add report comment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/comments/reports/{{reportId}}",
+            "description": "\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"I also noticed this issue yesterday.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Comment created', function () { pm.expect(pm.response.code).to.eql(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); if (data.comment?.comment_id) pm.collectionVariables.set('commentId', data.comment.comment_id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update own comment",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/comments/{{commentId}}",
+            "description": "\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Updated comment text.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete own comment or Admin moderation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/comments/{{commentId}}",
+            "description": "\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ward announcements CRUD",
+      "item": [
+        {
+          "name": "List published announcements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/announcements",
+            "description": "Public endpoint; returns only published announcements with author profile picture details."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List all announcements (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/announcements/manage",
+            "description": "Ward Admin only; includes drafts and published announcements.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create announcement (Admin, optional image)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/announcements",
+            "description": "Ward Admin only. Body > form-data. Image is optional, JPEG/PNG/WebP up to 5 MB.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "description": "3\u2013120 characters",
+                  "value": "Ward road maintenance update"
+                },
+                {
+                  "key": "body",
+                  "type": "text",
+                  "description": "Announcement details",
+                  "value": "Maintenance work is planned in this area."
+                },
+                {
+                  "key": "ward_no",
+                  "type": "text",
+                  "description": "Optional ward number",
+                  "value": "10"
+                },
+                {
+                  "key": "status",
+                  "type": "text",
+                  "description": "draft or published",
+                  "value": "published"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "description": "Optional announcement image",
+                  "src": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Announcement created', function () { pm.expect(pm.response.code).to.eql(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json(); if (data.announcement?.announcement_id) pm.collectionVariables.set('announcementId', data.announcement.announcement_id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update announcement (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/announcements/{{announcementId}}",
+            "description": "Ward Admin only. Use form-data; the image field is optional. Existing image remains if no replacement is uploaded.\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "description": "Title",
+                  "value": "Updated ward update"
+                },
+                {
+                  "key": "body",
+                  "type": "text",
+                  "description": "Description",
+                  "value": "Updated announcement details."
+                },
+                {
+                  "key": "ward_no",
+                  "type": "text",
+                  "description": "Optional ward number",
+                  "value": "10"
+                },
+                {
+                  "key": "status",
+                  "type": "text",
+                  "description": "draft or published",
+                  "value": "published"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "description": "Optional replacement image",
+                  "src": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete announcement (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/announcements/{{announcementId}}",
+            "description": "\n\nAuthentication: Postman should retain the JWT httpOnly cookie returned by Login for the same {{baseUrl}} host.",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is one of: 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

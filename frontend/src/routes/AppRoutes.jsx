@@ -1,7 +1,8 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import Layout from "../components/layout/Layout.jsx";
 import GuestRoute from "./GuestRoute.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
+import RoleRoute from "./RoleRoute.jsx";
 import Landing from "../pages/Landing.jsx";
 import HowItWorks from "../pages/HowItWorks.jsx";
 import Login from "../pages/Login.jsx";
@@ -16,6 +17,8 @@ import AdminDashboard from "../pages/AdminDashboard.jsx";
 import Profile from "../pages/Profile.jsx";
 import EditProfile from "../pages/EditProfile.jsx";
 import NotFound from "../pages/NotFound.jsx";
+import Announcements from "../pages/Announcements.jsx";
+import AdminAnnouncements from "../pages/AdminAnnouncements.jsx";
 
 export default function AppRoutes() {
   return (
@@ -27,6 +30,7 @@ export default function AppRoutes() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+        <Route path="/announcements" element={<Announcements />} />
 
         <Route path="/dashboard" element={<ProtectedRoute requiredRole="citizen"><Dashboard /></ProtectedRoute>} />
         <Route path="/report/new" element={<ProtectedRoute><ReportIssue /></ProtectedRoute>} />
@@ -34,7 +38,12 @@ export default function AppRoutes() {
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         <Route path="/profile/edit" element={<ProtectedRoute><EditProfile /></ProtectedRoute>} />
         <Route path="/reports/:id" element={<ReportDetails />} />
-        <Route path="/admin" element={<ProtectedRoute requiredRole="ward_admin"><AdminDashboard /></ProtectedRoute>} />
+        <Route element={<ProtectedRoute><Outlet /></ProtectedRoute>}>
+          <Route element={<RoleRoute roles={["ward_admin"]} />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/announcements" element={<AdminAnnouncements />} />
+          </Route>
+        </Route>
         <Route path="/home" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<NotFound />} />
       </Route>

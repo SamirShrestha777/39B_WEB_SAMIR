@@ -4,6 +4,7 @@ import FormField from "../ui/FormField.jsx";
 import { ErrorNotice } from "../ui/Feedback.jsx";
 import reportController from "../../controllers/reportController.js";
 import { REPORT_CATEGORIES } from "../../utils/reportHelpers.js";
+import ImageUploadField from "../ui/ImageUploadField.jsx";
 
 export default function EditReportDialog({ report, onClose, onSaved }) {
   const [values, setValues] = useState({
@@ -31,6 +32,19 @@ export default function EditReportDialog({ report, onClose, onSaved }) {
           <FormField label="Title" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} required maxLength={120} />
           <FormField label="Description" as="textarea" rows={4} value={values.description} onChange={(e) => setValues({ ...values, description: e.target.value })} maxLength={1000} />
           <FormField label="Ward number" type="number" min="1" max="35" value={values.ward_no} onChange={(e) => setValues({ ...values, ward_no: e.target.value })} />
+          <ImageUploadField
+            id="edit-report-photo"
+            label="Replace issue photograph (optional)"
+            value={values.photo || null}
+            onChange={(photo) => setValues((current) => ({ ...current, photo }))}
+            aspectRatio={4 / 3}
+            outputWidth={1600}
+            outputHeight={1200}
+            maxSize={5 * 1024 * 1024}
+            buttonText="Replace issue photograph"
+            cropTitle="Crop report photograph"
+            helperText="JPEG, PNG or WebP · up to 5 MB. Crop the evidence image before saving."
+          />
           <div className="coordinate-box"><span>Saved map location</span><strong>{Number(values.latitude).toFixed(5)}, {Number(values.longitude).toFixed(5)}</strong><small>Location editing is not included in this quick edit form.</small></div>
           <div className="form-actions"><Button variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</Button></div>
         </form>

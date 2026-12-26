@@ -1,6 +1,6 @@
-# Hamro Sahar — Project Folder Structure (Sprint 4)
+# Hamro Sahar — Project Folder Structure (Sprint 5)
 
-The structure below follows the frontend and backend organisation demonstrated in `WEBDEV_39BATCH_FULL`, adapted to Hamro Sahar's reports, maps, Citizens and Ward Administrators. The reference archive contains a directory named ` context` with an accidental leading space; this project correctly uses `context`.
+The structure below follows the updated frontend and backend organisation demonstrated in `WEBDEV_39BATCH_FULL`, adapted to Hamro Sahar's reports, maps, Citizens and Ward Administrators. It adds the classroom-style `profile/` components, `RoleRoute.jsx`, `Forbidden.jsx`, backend `config/paths.js`, profile/comment/announcement controllers and routes, upload middleware, and Postman files. The reference archive contains a directory named ` context` with an accidental leading space; this project correctly uses `context`.
 
 ```text
 39B_WEB_SAMIR/
@@ -9,122 +9,52 @@ The structure below follows the frontend and backend organisation demonstrated i
 │   └── api-tests.http
 ├── backend/
 │   ├── src/
-│   │   ├── config/
-│   │   │   ├── db.js
-│   │   │   └── initDb.js
-│   │   ├── controllers/
-│   │   │   ├── authController.js
-│   │   │   └── reportController.js
-│   │   ├── data/
-│   │   │   └── seedReports.js
-│   │   ├── middleware/
-│   │   │   ├── authMiddleware.js
-│   │   │   ├── authMiddleware.test.js
-│   │   │   ├── cors.js
-│   │   │   ├── errorHandler.js
-│   │   │   ├── logger.js
-│   │   │   ├── notFound.js
-│   │   │   └── securityHeaders.js
-│   │   ├── models/
-│   │   │   ├── reportModel.js
-│   │   │   └── userModel.js
-│   │   ├── routes/
-│   │   │   ├── authRoutes.js
-│   │   │   └── reportRoutes.js
-│   │   ├── scripts/
-│   │   │   ├── resetDb.js
-│   │   │   ├── seedData.js
-│   │   │   ├── showReports.js
-│   │   │   └── showUsers.js
-│   │   └── utils/
-│   │       ├── AppError.js
-│   │       ├── token.js
-│   │       ├── validator.js
-│   │       └── validator.test.js
+│   │   ├── config/ (db.js, initDb.js, paths.js)
+│   │   ├── controllers/ (authController.js, profileController.js, reportController.js, commentController.js, announcementController.js)
+│   │   ├── data/ (seedReports.js)
+│   │   ├── middleware/ (authMiddleware.js, upload.js, checkFileSignature.js, cors.js, errorHandler.js, logger.js, notFound.js, securityHeaders.js)
+│   │   ├── models/ (userModel.js, reportModel.js, commentModel.js, announcementModel.js)
+│   │   ├── routes/ (authRoutes.js, profileRoutes.js, reportRoutes.js, commentRoutes.js, announcementRoutes.js)
+│   │   ├── scripts/ (resetDb.js, seedData.js, showReports.js, showUsers.js)
+│   │   └── utils/ (AppError.js, files.js, token.js, validator.js)
+│   ├── uploads/ (.gitkeep; runtime image files are ignored by Git)
 │   ├── .env.example
 │   ├── README.md
-│   ├── package-lock.json
 │   ├── package.json
 │   └── server.js
 ├── frontend/
-│   ├── public/
-│   │   ├── hamro-sahar-logo.webp
-│   │   └── hamro-sahar-mark.svg
+│   ├── public/ (Hamro Sahar logo assets)
 │   ├── src/
-│   │   ├── api/
-│   │   │   ├── auth.js
-│   │   │   ├── client.js
-│   │   │   └── reports.js
+│   │   ├── api/ (auth.js, client.js, reports.js, profile.js, comments.js, announcements.js)
 │   │   ├── components/
-│   │   │   ├── auth/
-│   │   │   │   └── AuthPageLayout.jsx
-│   │   │   ├── landing/
-│   │   │   │   ├── CommunityCta.jsx
-│   │   │   │   ├── Features.jsx
-│   │   │   │   ├── Hero.jsx
-│   │   │   │   └── HowItWorksSteps.jsx
-│   │   │   ├── layout/
-│   │   │   │   ├── Footer.jsx
-│   │   │   │   ├── Layout.jsx
-│   │   │   │   ├── Navbar.jsx
-│   │   │   │   └── ScrollToTop.jsx
-│   │   │   ├── reports/
-│   │   │   │   ├── EditReportDialog.jsx
-│   │   │   │   ├── ReportCard.jsx
-│   │   │   │   └── ReportMap.jsx
-│   │   │   └── ui/
-│   │   │       ├── AccountSummary.jsx
-│   │   │       ├── Button.jsx
-│   │   │       ├── Card.jsx
-│   │   │       ├── Feedback.jsx
-│   │   │       ├── FormField.jsx
-│   │   │       └── StatusBadge.jsx
-│   │   ├── context/
-│   │   │   └── AuthContext.jsx
-│   │   ├── controllers/
-│   │   │   ├── authController.js
-│   │   │   └── reportController.js
-│   │   ├── hooks/
-│   │   │   └── useAuth.js
-│   │   ├── pages/
-│   │   │   ├── AdminDashboard.jsx
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── EditProfile.jsx
-│   │   │   ├── ForgotPassword.jsx
-│   │   │   ├── HowItWorks.jsx
-│   │   │   ├── Landing.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── MyReports.jsx
-│   │   │   ├── NotFound.jsx
-│   │   │   ├── Profile.jsx
-│   │   │   ├── Register.jsx
-│   │   │   ├── ReportDetails.jsx
-│   │   │   ├── ReportIssue.jsx
-│   │   │   └── TermsAndConditions.jsx
-│   │   ├── routes/
-│   │   │   ├── AppRoutes.jsx
-│   │   │   ├── GuestRoute.jsx
-│   │   │   └── ProtectedRoute.jsx
-│   │   ├── utils/
-│   │   │   ├── authValidators.js
-│   │   │   ├── authValidators.test.js
-│   │   │   ├── formatters.js
-│   │   │   ├── geolocation.js
-│   │   │   ├── reportHelpers.js
-│   │   │   └── validators.js
+│   │   │   ├── auth/ (AuthPageLayout.jsx)
+│   │   │   ├── landing/ (landing page sections)
+│   │   │   ├── layout/ (Navbar.jsx, Footer.jsx, Layout.jsx, ScrollToTop.jsx)
+│   │   │   ├── profile/ (Avatar.jsx, AvatarManager.jsx)
+│   │   │   ├── reports/ (ReportCard.jsx, ReportMap.jsx, EditReportDialog.jsx, ReportComments.jsx)
+│   │   │   ├── announcements/ (AnnouncementCard.jsx)
+│   │   │   └── ui/ (Button.jsx, Card.jsx, FormField.jsx, StatusBadge.jsx, AccountSummary.jsx, Feedback.jsx)
+│   │   ├── context/ (AuthContext.jsx)
+│   │   ├── controllers/ (authentication, reports, comments and announcements)
+│   │   ├── hooks/ (useAuth.js)
+│   │   ├── pages/ (Citizen, Admin, Profile, Report and Announcement pages; Forbidden.jsx)
+│   │   ├── routes/ (AppRoutes.jsx, GuestRoute.jsx, ProtectedRoute.jsx, RoleRoute.jsx)
+│   │   ├── utils/ (assets.js, authValidators.js, formatters.js, geolocation.js, reportHelpers.js)
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
 │   ├── .env.example
 │   ├── README.md
-│   ├── index.html
-│   ├── package-lock.json
 │   ├── package.json
 │   └── vite.config.js
+├── postman/
+│   ├── Hamro-Sahar-Sprint-5.postman_collection.json
+│   ├── Hamro-Sahar-Local.postman_environment.json
+│   └── README.md
 ├── .gitignore
 ├── PROJECT_STRUCTURE.md
-├── README.md
-└── SPRINT_4_IMPLEMENTATION.md
+├── SPRINT_5_IMPLEMENTATION.md
+└── README.md
 ```
 
 ## Why these folders exist
@@ -135,7 +65,9 @@ The structure below follows the frontend and backend organisation demonstrated i
 | `components/auth/` | Reusable authentication page layout and auth-specific UI. |
 | `components/landing/` | Landing page sections. |
 | `components/layout/` | Shared navigation, footer and page layout. |
-| `components/reports/` | Report cards, report map and report editing dialog. |
+| `components/reports/` | Report cards, report map, comments and report editing. |
+| `components/profile/` | Reusable avatar and profile picture management UI. |
+| `components/announcements/` | Ward announcement display components. |
 | `components/ui/` | Generic buttons, cards, form fields, status badges and feedback. |
 | `context/` | Stores the global authentication provider and session state. |
 | `controllers/` | Coordinates validation, API calls and feature-level logic used by pages. |

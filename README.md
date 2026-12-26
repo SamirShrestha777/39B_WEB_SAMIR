@@ -2,7 +2,7 @@
 
 **Hamro Sahar** is a civic issue reporting web application designed for residents of Kathmandu Valley. It allows citizens to report local problems such as potholes, damaged streetlights, garbage accumulation and water leaks, while enabling ward administrators to manage and update reported issues.
 
-This project is being developed through iterative sprints. Sprint 1 established backend authentication and report management, Sprint 2 developed the frontend and middleware, Sprint 3 integrated authenticated user experiences, and Sprint 4 aligned the folder structure, added profile management and strengthened CRUD/RBAC demonstration.
+This project is being developed through iterative sprints. Sprint 1 established backend authentication and report management, Sprint 2 developed the frontend and middleware, Sprint 3 integrated authenticated user experiences, and Sprint 4 aligned the folder structure, added profile management and strengthened CRUD/RBAC; Sprint 5 adds profile pictures, local file uploads, report comments, Ward Announcements, Postman coverage and location refinements.
 
 ## Project Overview
 
@@ -203,12 +203,13 @@ The supplied Sprint 1 backend uses **Express 5 and PostgreSQL**, with JWT authen
 
 Public registration creates Citizen accounts. Ward Admin accounts are provisioned separately through backend development data.
 
-The registration page sends the backend fields:
+The registration page sends these backend fields as multipart form data:
 
 - `full_name`
 - `email`
 - `password`
 - `ward_no` (optional)
+- `avatar` (required JPEG, PNG or WebP profile picture, maximum 2 MB)
 
 The login response includes `created_at`, and the authenticated user endpoint returns the account information required by the dashboard.
 
@@ -224,6 +225,7 @@ Dashboard dates are formatted using the `Asia/Kathmandu` time zone.
 | `/register` | Register | Public |
 | `/forgot-password` | Forgot Password Demo | Public |
 | `/terms-and-conditions` | Terms and Conditions | Public |
+| `/announcements` | Community Announcements | Public |
 | `/dashboard` | Citizen Dashboard | Signed in |
 | `/report/new` | Create a Report | Signed in |
 | `/my-reports` | My Reports | Signed in |
@@ -231,6 +233,7 @@ Dashboard dates are formatted using the `Asia/Kathmandu` time zone.
 | `/profile/edit` | Edit User Profile | Signed in |
 | `/reports/:id` | Report Details | Public |
 | `/admin` | Ward Admin Dashboard | Ward Admin |
+| `/admin/announcements` | Manage Ward Announcements | Ward Admin |
 
 # Running the Project Locally
 
@@ -333,18 +336,48 @@ Ensure that the backend `CLIENT_URL` matches the frontend origin exactly.
 - Role-based authorisation separates Citizen and Ward Admin functionality.
 - Environment files containing secrets must remain private.
 
-# Project Scope and Future Development
+# Sprint 5 — Profile Pictures, Uploads and Community Features
 
-The first four sprints establish the backend foundation, frontend structure, integrated authentication and reporting experience, folder organisation, profile management and demonstrated CRUD/RBAC.
+Sprint 5 extends the application with local image storage, additional CRUD features and improved community interaction.
 
-The following features remain outside the implemented scope unless separately developed:
+### Profile Picture Management
 
-- Photo upload and storage.
-- Report upvoting.
-- Work order creation and management.
-- Repair verification and proof storage.
-- Report flagging and moderation.
-- Advanced analytics and reporting.
+- New Citizen registration requires a profile picture (JPEG, PNG or WebP, maximum 2 MB).
+- Ward Admin profile pictures are optional because Admin accounts are provisioned separately.
+- Signed-in users can replace or remove their profile picture from `/profile`.
+- Profile pictures appear in the navigation, account overview, report cards, report details, map popups and report comments.
+
+### Local File Storage
+
+Uploaded files are stored on the backend machine under `backend/uploads/` in separate `avatars`, `reports` and `announcements` folders. PostgreSQL stores only the relative file path. Express serves the files through `/uploads/...`. The upload middleware checks allowed MIME types, file size and image file signatures. Uploaded files are excluded from Git; only `backend/uploads/.gitkeep` is tracked.
+
+This is local server-side disk storage for the academic/local development setup. It is not browser `localStorage`. A production deployment should use persistent storage or an object-storage service because ephemeral hosting filesystems may be cleared on redeployment.
+
+### Additional CRUD Features
+
+- Report comments: authenticated users can add comments, edit their own comments and delete their own comments; Ward Admins can also remove comments for moderation. Comment records include the author's profile picture path.
+- Ward announcements: Ward Admins can create, retrieve, update and delete announcements, optionally attach an image, and publish or save drafts. Citizens can view published announcements.
+- Report evidence: Citizens can attach an image when submitting a report and replace it while editing an eligible Pending report.
+
+### Current Location and Responsive UI
+
+- Improved browser geolocation with high-accuracy detection and a lower-accuracy retry.
+- Clear messages for permission denial, unavailable location, timeout and insecure origins.
+- The dashboard map shows the detected current location; the report form can use the location to set its selected pin. Manual map selection remains available.
+- Added responsive layouts for profile picture controls, report photos, comments and announcements, with wider desktop content areas.
+
+### API Testing
+
+A Postman collection and local environment are included in `postman/`. Import `Hamro-Sahar-Sprint-5.postman_collection.json` and `Hamro-Sahar-Local.postman_environment.json` to test authentication, profile pictures, reports, comments and announcements. For multipart requests, select the local image file in the corresponding File field. Postman retains the JWT cookie for the same API host; log in as the relevant role before protected requests.
+
+The Postman collection is provided for testing. The requests still need to be run against the user's configured local PostgreSQL database and development accounts before claiming full end-to-end API verification.
+
+### Not Yet Implemented
+
+- Report upvoting and duplicate-report detection.
+- Work order creation and contractor assignment.
+- Formal repair verification and resident voting.
+- Advanced analytics and municipal system integrations.
 
 The Forgot Password page is a frontend demonstration only. It validates the email address and displays a confirmation message; it does not send an email or call a password-reset backend endpoint.
 
@@ -358,3 +391,24 @@ The Terms and Conditions page provides guidance for this academic prototype. Ham
 ## Backend status in the browser console
 
 When the frontend starts, it automatically checks whether the backend is reachable by requesting the existing backend root route (`/`). Open the browser Developer Tools with **F12** and select **Console** to see either `Server Status: HEALTHY` or `Server Status: UNHEALTHY`, together with an expandable status object. This does not require opening or creating an `/api/health` endpoint.
+
+
+## Sprint 5 API Endpoints
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| PUT | `/api/profile/avatar` | Authenticated | Upload or replace current profile picture |
+| DELETE | `/api/profile/avatar` | Authenticated | Remove current profile picture |
+| POST | `/api/reports` | Authenticated | Create a report; optional multipart `photo` |
+| PUT | `/api/reports/:id` | Owner of Pending report | Update report and optionally replace `photo` |
+| GET | `/api/comments/reports/:reportId` | Public for visible reports | Retrieve report comments with commenter avatars |
+| POST | `/api/comments/reports/:reportId` | Authenticated | Add a comment |
+| PUT | `/api/comments/:commentId` | Comment author | Edit own comment |
+| DELETE | `/api/comments/:commentId` | Author or Ward Admin | Delete a comment |
+| GET | `/api/announcements` | Public | Retrieve published announcements |
+| GET | `/api/announcements/manage` | Ward Admin | Retrieve all announcements, including drafts |
+| POST | `/api/announcements` | Ward Admin | Create announcement; optional multipart `image` |
+| PUT | `/api/announcements/:id` | Ward Admin | Update announcement; optional replacement image |
+| DELETE | `/api/announcements/:id` | Ward Admin | Delete announcement |
+
+`POST /api/auth/register` now uses multipart form data and requires an `avatar` file for new Citizen accounts. Ward Admin accounts remain provisioned separately and are not created through public registration.

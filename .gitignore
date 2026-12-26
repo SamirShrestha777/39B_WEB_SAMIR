@@ -163,5 +163,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Photo uploads (Sprint 2)
-backend/uploads/
+# Local user uploads are stored on the backend disk. Keep the folder placeholder,
+# but never commit uploaded profile pictures, report evidence or announcement images.
+backend/uploads/*
+!backend/uploads/.gitkeep

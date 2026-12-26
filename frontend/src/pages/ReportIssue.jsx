@@ -8,6 +8,7 @@ import { ErrorNotice } from "../components/ui/Feedback.jsx";
 import reportController from "../controllers/reportController.js";
 import { REPORT_CATEGORIES, DEFAULT_MAP_CENTER } from "../utils/reportHelpers.js";
 import { getCurrentPosition } from "../utils/geolocation.js";
+import ImageUploadField from "../components/ui/ImageUploadField.jsx";
 
 export default function ReportIssue() {
   const navigate = useNavigate();
@@ -18,17 +19,29 @@ export default function ReportIssue() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [locationMessage, setLocationMessage] = useState("");
+  const [locationError, setLocationError] = useState("");
+  const [locationAccuracy, setLocationAccuracy] = useState(null);
+  const [locationSource, setLocationSource] = useState("manual");
 
   function update(key, value) { setValues((current) => ({ ...current, [key]: value })); }
 
   async function useLocation() {
+    if (locating) return;
     setLocating(true);
-    setError("");
+    setLocationError("");
+    setLocationMessage("Checking browser permission and detecting your location…");
     try {
       const position = await getCurrentPosition();
       setValues((current) => ({ ...current, latitude: position.latitude, longitude: position.longitude }));
+      setLocationAccuracy(position.accuracy);
+      setLocationSource("current");
+      setLocationMessage(position.accuracy
+        ? `Location found (about ${position.accuracy} m accuracy). Check the pin before submitting.`
+        : "Location found. Check the pin before submitting.");
     } catch (locationError) {
-      setError(locationError.message);
+      setLocationMessage("");
+      setLocationError(locationError.message || "Could not detect your location.");
     } finally {
       setLocating(false);
     }
@@ -65,13 +78,32 @@ export default function ReportIssue() {
               <FormField label="Ward number (optional)" type="number" min="1" max="35" placeholder="1–35" value={values.ward_no} onChange={(e) => update("ward_no", e.target.value)} />
               <div className="coordinate-box"><span>Selected coordinates</span><strong>{Number(values.latitude).toFixed(5)}, {Number(values.longitude).toFixed(5)}</strong><small>Click on the map to move the pin.</small></div>
             </div>
-            <div className="sprint-note"><strong>Photo attachments are not enabled in this version.</strong><span>The current API saves the category, description and map coordinates. Image upload needs a dedicated storage endpoint before files can be submitted.</span></div>
+            <ImageUploadField
+              id="report-photo"
+              label="Attach issue photograph (optional)"
+              value={values.photo}
+              onChange={(photo) => update("photo", photo)}
+              aspectRatio={4 / 3}
+              outputWidth={1600}
+              outputHeight={1200}
+              maxSize={5 * 1024 * 1024}
+              buttonText="Add issue photograph"
+              cropTitle="Crop report photograph"
+              helperText="JPEG, PNG or WebP · up to 5 MB. Crop the important part of the issue before attaching it."
+            />
             <div className="form-actions"><Button variant="outline" onClick={() => navigate(-1)}>Cancel</Button><Button type="submit" size="lg" disabled={busy}>{busy ? "Submitting…" : "Submit report"} <span>→</span></Button></div>
           </Card>
           <Card className="location-card">
             <div className="form-section-title"><span>02</span><div><h2>Pin the location</h2><p>Place the marker where the issue is happening.</p></div></div>
-            <Button variant="outline" onClick={useLocation} disabled={locating}>{locating ? "Finding location…" : "⌖ Use my current location"}</Button>
-            <MapPicker value={{ latitude: values.latitude, longitude: values.longitude }} onChange={(point) => setValues((current) => ({ ...current, ...point }))} />
+            <Button type="button" variant="outline" onClick={useLocation} disabled={locating}>{locating ? "Finding location…" : "⌖ Use my current location"}</Button>
+            {locationMessage && <p className="location-feedback location-feedback--success" role="status">{locationMessage}</p>}
+            {locationError && <div className="location-feedback location-feedback--error" role="alert"><span>{locationError}</span><small>You can still click the map to choose the location manually.</small></div>}
+            <MapPicker
+              value={{ latitude: values.latitude, longitude: values.longitude }}
+              isCurrentLocation={locationSource === "current"}
+              locationAccuracy={locationAccuracy}
+              onChange={(point) => { setValues((current) => ({ ...current, ...point })); setLocationSource("manual"); setLocationMessage("Map pin position selected manually."); setLocationError(""); }}
+            />
             <p className="map-help">Map data © OpenStreetMap contributors. You can drag the map and click to set the report location.</p>
           </Card>
         </form>

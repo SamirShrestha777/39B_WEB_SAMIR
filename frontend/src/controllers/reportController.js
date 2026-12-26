@@ -15,10 +15,10 @@ const reportController = {
     return reportApi.getById(id);
   },
   create(values) {
-    return reportApi.create(cleanReportPayload(values));
+    return reportApi.create({ ...cleanReportPayload(values), photo: values.photo || null });
   },
   update(id, values) {
-    return reportApi.update(id, cleanReportPayload(values));
+    return reportApi.update(id, { ...cleanReportPayload(values), photo: values.photo || null });
   },
   updateStatus(id, status) {
     return reportApi.updateStatus(id, status);

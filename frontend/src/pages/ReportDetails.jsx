@@ -7,6 +7,9 @@ import Button from "../components/ui/Button.jsx";
 import { ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
 import reportController from "../controllers/reportController.js";
 import { formatDate, formatCategory } from "../utils/formatters.js";
+import Avatar from "../components/profile/Avatar.jsx";
+import ReportComments from "../components/reports/ReportComments.jsx";
+import { uploadedAssetUrl } from "../utils/assets.js";
 
 export default function ReportDetails() {
   const { id } = useParams();
@@ -25,12 +28,13 @@ export default function ReportDetails() {
     <main className="dashboard-main detail-page">
         <Link to="/dashboard" className="back-link">← Back to issue map</Link>
         {loading ? <LoadingState label="Loading report…" /> : error ? <ErrorNotice>{error}</ErrorNotice> : report && <>
-          <div className="detail-heading"><div><span className="eyebrow">{formatCategory(report.category)}</span><h1>{report.title}</h1><p>Reported by {report.reporter_name || "a community member"} · {formatDate(report.created_at)}</p></div><StatusBadge status={report.status} /></div>
+          <div className="detail-heading"><div><span className="eyebrow">{formatCategory(report.category)}</span><h1>{report.title}</h1><div className="detail-reporter"><Avatar avatarPath={report.reporter_avatar_path} name={report.reporter_name} size={42} /><span><strong>{report.reporter_name || "A community member"}</strong><small>Reported {formatDate(report.created_at)}</small></span></div></div><StatusBadge status={report.status} /></div>
           <div className="detail-grid">
-            <Card><span className="eyebrow">Issue details</span><p className="detail-description">{report.description || "No description was provided."}</p><div className="detail-meta"><div><span>Ward</span><strong>{report.ward_no ? `Ward ${report.ward_no}` : "Not specified"}</strong></div><div><span>Coordinates</span><strong>{Number(report.latitude).toFixed(5)}, {Number(report.longitude).toFixed(5)}</strong></div><div><span>Report status</span><strong>{report.status}</strong></div></div></Card>
+            <Card><span className="eyebrow">Issue details</span><p className="detail-description">{report.description || "No description was provided."}</p>{report.photo_url && <img className="detail-report-photo" src={uploadedAssetUrl(report.photo_url)} alt={`Submitted evidence for ${report.title}`} />}<div className="detail-meta"><div><span>Ward</span><strong>{report.ward_no ? `Ward ${report.ward_no}` : "Not specified"}</strong></div><div><span>Coordinates</span><strong>{Number(report.latitude).toFixed(5)}, {Number(report.longitude).toFixed(5)}</strong></div><div><span>Report status</span><strong>{report.status}</strong></div></div></Card>
             <Card className="detail-map-card"><span className="eyebrow">Reported location</span><ReportMap reports={[report]} center={[Number(report.latitude), Number(report.longitude)]} zoom={16} /></Card>
           </div>
-          <div className="roadmap-note"><strong>What happens next?</strong><span>In the current Sprint 1 build, ward admins can update the report status. Work orders, repair evidence and resident verification are planned for later sprints.</span></div>
+          <ReportComments reportId={report.report_id} />
+          <div className="roadmap-note"><strong>What happens next?</strong><span>Ward Administrators can update the report status. Residents can use the discussion area to share updates, and report photographs help document the issue.</span></div>
         </>}
         <div className="detail-bottom"><Link to="/report/new"><Button>＋ Report another issue</Button></Link></div>
     </main>

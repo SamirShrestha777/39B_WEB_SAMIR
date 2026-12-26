@@ -28,6 +28,7 @@ const authController = {
       ward_no: details.ward_no === "" || details.ward_no == null
         ? null
         : Number(details.ward_no),
+      avatar: details.avatar,
     });
   },
 

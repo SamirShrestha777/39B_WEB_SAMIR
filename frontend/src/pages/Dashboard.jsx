@@ -19,6 +19,8 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [locationMessage, setLocationMessage] = useState("");
+  const [userLocation, setUserLocation] = useState(null);
+  const [locating, setLocating] = useState(false);
 
   const stats = useMemo(() => ({
     total: reports.length,
@@ -43,10 +45,13 @@ export default function Dashboard() {
   useEffect(() => { loadReports({}); }, []);
 
   async function handleNearby() {
-    setLocationMessage("");
+    if (locating) return;
+    setLocating(true);
+    setLocationMessage("Checking browser permission and detecting your location…");
     try {
       const position = await getCurrentPosition();
       setCenter([position.latitude, position.longitude]);
+      setUserLocation(position);
       setLoading(true);
       const result = await reportController.nearby({
         lat: position.latitude,
@@ -55,12 +60,14 @@ export default function Dashboard() {
         ...filters,
       });
       setReports(result.reports || []);
-      setLocationMessage(`Showing reports within ${result.radius_km} km of your location.`);
+      const accuracyNote = position.accuracy ? ` Location accuracy is approximately ${position.accuracy} m.` : "";
+      setLocationMessage(`Showing reports within ${result.radius_km} km of your location.${accuracyNote}`);
       setError("");
     } catch (requestError) {
-      setLocationMessage(requestError.message);
+      setLocationMessage(requestError.message || "Could not detect your location.");
     } finally {
       setLoading(false);
+      setLocating(false);
     }
   }
 
@@ -88,7 +95,7 @@ export default function Dashboard() {
 
         <div className="dashboard-toolbar">
           <div><h2>Explore local reports</h2><p>Use the filters to narrow the report list and map.</p></div>
-          <Button variant="outline" onClick={handleNearby}>⌖ Use my location</Button>
+          <Button type="button" variant="outline" onClick={handleNearby} disabled={locating}>{locating ? "Finding your location…" : "⌖ Use my location"}</Button>
         </div>
         <div className="filter-bar">
           <FormField label="Category" as="select" value={filters.category} onChange={(e) => applyFilter("category", e.target.value)}>
@@ -107,14 +114,14 @@ export default function Dashboard() {
         <div className="explore-layout">
           <section className="map-panel">
             <div className="panel-heading"><div><strong>Issue locations</strong><span>{reports.length} reports shown</span></div><span className="map-legend"><i className="legend-dot legend-dot--pending" /> Pending <i className="legend-dot legend-dot--progress" /> In progress <i className="legend-dot legend-dot--resolved" /> Resolved</span></div>
-            <ReportMap reports={reports} center={center} />
+            <ReportMap reports={reports} center={center} userLocation={userLocation} />
           </section>
           <aside className="report-list-panel">
             <div className="panel-heading"><div><strong>Recent reports</strong><span>Latest community updates</span></div></div>
             {loading ? <LoadingState label="Loading reports…" /> : reports.length ? <div className="report-list">{reports.slice(0, 8).map((report) => <ReportCard report={report} compact key={report.report_id} />)}</div> : <EmptyState title="No reports found" message="Try changing the filters or be the first to report an issue in this area." action={<Link to="/report/new" className="text-link">Create a report →</Link>} />}
           </aside>
         </div>
-        <div className="roadmap-note"><strong>Next development steps</strong><span>Community votes, duplicate warnings, work orders, repair photos and verification are planned for upcoming sprints. They are not connected to the current Sprint 1 API yet.</span></div>
+        <div className="roadmap-note"><strong>Next development steps</strong><span>Potential future improvements include community voting, duplicate-report warnings, work-order assignment and formal repair verification.</span></div>
     </main>
   );
 }

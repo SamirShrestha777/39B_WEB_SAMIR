@@ -8,6 +8,7 @@ import EditReportDialog from "../components/reports/EditReportDialog.jsx";
 import { reportIsEditable } from "../utils/reportHelpers.js";
 import { formatDate } from "../utils/formatters.js";
 import { useAuth } from "../hooks/useAuth.js";
+import Avatar from "../components/profile/Avatar.jsx";
 
 
 export default function MyReports() {
@@ -40,6 +41,7 @@ export default function MyReports() {
             {reports.map((report) => (
               <Card className="my-report-card" key={report.report_id}>
                 <div className="report-card__top"><span className="eyebrow">{report.category.replaceAll("_", " ")}</span><StatusBadge status={report.status} /></div>
+                <div className="my-report-author"><Avatar avatarPath={user?.avatar_path} name={user?.full_name} size={34} /><span><strong>{user?.full_name || "You"}</strong><small>Your submitted report</small></span></div>
                 <h2>{report.title}</h2><p>{report.description || "No description provided."}</p>
                 <div className="report-card__meta"><span>{report.ward_no ? `Ward ${report.ward_no}` : "Ward not specified"}</span><span>{formatDate(report.created_at)}</span></div>
                 <div className="my-report-actions">

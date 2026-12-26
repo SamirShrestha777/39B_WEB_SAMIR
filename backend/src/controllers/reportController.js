@@ -15,6 +15,7 @@ import {
     updateReportStatus,
     deleteReport,
 } from "../models/reportModel.js";
+import { removeUpload } from "../utils/files.js";
 
 function parseId(value) {
     const id = Number(value);
@@ -33,7 +34,7 @@ function cleanReport(body) {
         latitude: Number(body.latitude),
         longitude: Number(body.longitude),
         ward_no:
-            body.ward_no === undefined || body.ward_no === null
+            body.ward_no === undefined || body.ward_no === null || body.ward_no === ""
                 ? null
                 : Number(body.ward_no),
     };
@@ -65,11 +66,19 @@ function canSee(report, user) {
 
 // CREATE
 export async function create(req, res) {
-    const error = validateReport(req.body);
-    if (error) {
-        throw new AppError(error, 400);
+    const photoPath = req.file ? `reports/${req.file.filename}` : null;
+    let report;
+    try {
+        const error = validateReport(req.body);
+        if (error) throw new AppError(error, 400);
+        report = await createReport(req.user.user_id, {
+            ...cleanReport(req.body),
+            photo_url: photoPath,
+        });
+    } catch (error) {
+        if (photoPath) await removeUpload(photoPath).catch(() => {});
+        throw error;
     }
-    const report = await createReport(req.user.user_id, cleanReport(req.body));
     res.status(201).json({ message: "Report created", report });
 }
 
@@ -123,21 +132,32 @@ export async function getById(req, res) {
 // UPDATE (owner only, while still Pending)
 export async function update(req, res) {
     const id = parseId(req.params.id);
-    const report = await findReportById(id);
-    if (!report) {
-        throw new AppError("Report not found", 404);
+    const photoPath = req.file ? `reports/${req.file.filename}` : null;
+    let report;
+    let updated;
+    try {
+        report = await findReportById(id);
+        if (!report) throw new AppError("Report not found", 404);
+        if (report.user_id !== req.user.user_id) {
+            throw new AppError("You can only edit your own reports", 403);
+        }
+        if (report.status !== "Pending") {
+            throw new AppError("Only Pending reports can be edited", 409);
+        }
+        const error = validateReport(req.body);
+        if (error) throw new AppError(error, 400);
+        updated = await updateReport(id, {
+            ...cleanReport(req.body),
+            photo_url: photoPath,
+        });
+    } catch (error) {
+        if (photoPath) await removeUpload(photoPath).catch(() => {});
+        throw error;
     }
-    if (report.user_id !== req.user.user_id) {
-        throw new AppError("You can only edit your own reports", 403);
+
+    if (photoPath && report.photo_url) {
+        await removeUpload(report.photo_url).catch((cleanupError) => console.warn("Could not remove previous report image:", cleanupError.message));
     }
-    if (report.status !== "Pending") {
-        throw new AppError("Only Pending reports can be edited", 409);
-    }
-    const error = validateReport(req.body);
-    if (error) {
-        throw new AppError(error, 400);
-    }
-    const updated = await updateReport(id, cleanReport(req.body));
     res.json({ message: "Report updated", report: updated });
 }
 
@@ -172,5 +192,6 @@ export async function remove(req, res) {
         throw new AppError("Only Pending reports can be withdrawn", 409);
     }
     await deleteReport(id);
+    if (report.photo_url) await removeUpload(report.photo_url).catch(() => {});
     res.json({ message: "Report deleted", report });
 }
