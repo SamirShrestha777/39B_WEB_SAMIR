@@ -10,6 +10,7 @@ import { formatDate } from "../utils/formatters.js";
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
 import AccountSummary from "../components/ui/AccountSummary.jsx";
+import Avatar from "../components/profile/Avatar.jsx";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -61,7 +62,7 @@ export default function AdminDashboard() {
 
   return (
     <main className="dashboard-main">
-        <div className="dashboard-heading"><div><span className="eyebrow">Ward administration</span><h1>Issue management</h1><p>Review public reports and keep their current status up to date.</p></div><span className="role-pill">Ward admin</span></div>
+        <div className="dashboard-heading"><div><span className="eyebrow">Ward administration</span><h1>Issue management</h1><p>Review public reports and keep their current status up to date.</p></div><div className="admin-dashboard-heading-actions"><Link to="/admin/announcements"><Button variant="outline">Manage announcements</Button></Link><span className="role-pill">Ward admin</span></div></div>
         <AccountSummary user={user} />
         <div className="stat-grid stat-grid--four">
           <div className="stat-card"><span>Reports shown</span><strong>{counts.all}</strong><small>Current filter</small></div>
@@ -80,13 +81,13 @@ export default function AdminDashboard() {
           <div className="admin-report-list">
             {reports.map((report) => (
               <Card className="admin-report-row" key={report.report_id}>
-                <div className="admin-report-main"><span className="eyebrow">{report.category.replaceAll("_", " ")} · {report.ward_no ? `Ward ${report.ward_no}` : "Ward unknown"}</span><Link to={`/reports/${report.report_id}`}><h3>{report.title}</h3></Link><p>{report.description || "No description provided."}</p><small>Submitted by {report.reporter_name || "resident"} · {formatDate(report.created_at)}</small></div>
+                <div className="admin-report-main"><span className="eyebrow">{report.category.replaceAll("_", " ")} · {report.ward_no ? `Ward ${report.ward_no}` : "Ward unknown"}</span><Link to={`/reports/${report.report_id}`}><h3>{report.title}</h3></Link><p>{report.description || "No description provided."}</p><div className="reporter-chip"><Avatar avatarPath={report.reporter_avatar_path} name={report.reporter_name} size={32} /><small><strong>{report.reporter_name || "Resident"}</strong><span>Submitted {formatDate(report.created_at)}</span></small></div></div>
                 <div className="admin-report-controls"><StatusBadge status={report.status} /><FormField label="Update status" as="select" value={report.status} disabled={updating === report.report_id} onChange={(e) => updateStatus(report, e.target.value)}>{REPORT_STATUSES.map((s) => <option key={s}>{s}</option>)}</FormField><Button size="sm" variant="danger" onClick={() => deleteReport(report)}>Delete report</Button></div>
               </Card>
             ))}
           </div>
         ) : <Card><p className="muted">No reports match these filters.</p></Card>}
-        <div className="roadmap-note"><strong>Admin features still to be developed</strong><span>Work order assignment, crew/budget/deadline tracking, repair proof uploads, flag moderation, analytics and CSV export are specified for later sprints and are not yet present in the supplied API.</span></div>
+        <div className="roadmap-note"><strong>Admin features still to be developed</strong><span>Potential future improvements include work-order assignment, crew and deadline tracking, formal repair verification, advanced moderation, analytics and CSV export.</span></div>
     </main>
   );
 }
