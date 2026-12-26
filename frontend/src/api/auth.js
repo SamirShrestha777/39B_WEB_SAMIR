@@ -2,9 +2,15 @@ import { apiRequest } from "./client.js";
 
 export const authApi = {
   async register(details) {
+    const formData = new FormData();
+    formData.append("full_name", details.full_name);
+    formData.append("email", details.email);
+    formData.append("password", details.password);
+    formData.append("ward_no", details.ward_no ?? "");
+    if (details.avatar) formData.append("avatar", details.avatar);
     return apiRequest("/api/auth/register", {
       method: "POST",
-      body: JSON.stringify(details),
+      body: formData,
     });
   },
   async login(credentials) {

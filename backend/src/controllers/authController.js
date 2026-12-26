@@ -8,26 +8,36 @@ import {
     clearCookieOptions,
 } from "../utils/token.js";
 import { createUser, findByEmail, updateUserProfile } from "../models/userModel.js";
+import { removeUpload } from "../utils/files.js";
 
 export async function register(req, res) {
-    const error = validateRegister(req.body);
-    if (error) {
-        throw new AppError(error, 400);
+    const avatarPath = req.file ? `avatars/${req.file.filename}` : null;
+    let user;
+    try {
+        if (!req.file) {
+            throw new AppError("A profile picture is required to create a Citizen account", 400);
+        }
+        const error = validateRegister(req.body);
+        if (error) throw new AppError(error, 400);
+
+        const fullName = req.body.full_name.trim();
+        const email = req.body.email.trim().toLowerCase();
+        const wardNo = req.body.ward_no || null;
+        const existing = await findByEmail(email);
+        if (existing) throw new AppError("Email already registered", 409);
+
+        const passwordHash = await bcrypt.hash(req.body.password, 10);
+        user = await createUser(
+            fullName,
+            email,
+            passwordHash,
+            wardNo === null ? null : Number(wardNo),
+            avatarPath,
+        );
+    } catch (error) {
+        if (avatarPath) await removeUpload(avatarPath).catch(() => {});
+        throw error;
     }
-    const fullName = req.body.full_name.trim();
-    const email = req.body.email.trim().toLowerCase();
-    const wardNo = req.body.ward_no ?? null;
-    const existing = await findByEmail(email);
-    if (existing) {
-        throw new AppError("Email already registered", 409);
-    }
-    const passwordHash = await bcrypt.hash(req.body.password, 10);
-    const user = await createUser(
-        fullName,
-        email,
-        passwordHash,
-        wardNo === null ? null : Number(wardNo),
-    );
     res.status(201).json({ message: "Registered successfully", user });
 }
 
@@ -54,6 +64,7 @@ export async function login(req, res) {
             email: user.email,
             role: user.role,
             ward_no: user.ward_no,
+            avatar_path: user.avatar_path,
             created_at: user.created_at,
         },
     });

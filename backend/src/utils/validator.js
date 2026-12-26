@@ -35,7 +35,7 @@ export function validateRegister(body) {
     if (password.length > 72) {
         return "Password must be at most 72 characters";
     }
-    if (ward_no !== undefined && ward_no !== null && !isWard(ward_no)) {
+    if (ward_no !== undefined && ward_no !== null && ward_no !== "" && !isWard(ward_no)) {
         return "Ward number must be a whole number between 1 and 35";
     }
     return null;
@@ -126,7 +126,7 @@ export function validateReport(body) {
     if (coordError) {
         return coordError;
     }
-    if (ward_no !== undefined && ward_no !== null && !isWard(ward_no)) {
+    if (ward_no !== undefined && ward_no !== null && ward_no !== "" && !isWard(ward_no)) {
         return "Ward number must be a whole number between 1 and 35";
     }
     return null;

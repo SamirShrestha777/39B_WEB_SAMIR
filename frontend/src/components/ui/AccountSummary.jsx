@@ -1,5 +1,6 @@
 import Card from "./Card.jsx";
 import { formatDate } from "../../utils/formatters.js";
+import Avatar from "../profile/Avatar.jsx";
 
 function roleLabel(role) {
     if (role === "ward_admin") return "Ward Admin";
@@ -13,9 +14,12 @@ export default function AccountSummary({ user }) {
     return (
         <Card className="account-summary-card">
             <div className="account-summary-heading">
-                <div>
-                    <span className="eyebrow">Your account</span>
-                    <h2>Account overview</h2>
+                <div className="account-summary-identity">
+                    <Avatar avatarPath={user.avatar_path} name={user.full_name} size={58} />
+                    <div>
+                        <span className="eyebrow">Your account</span>
+                        <h2>Account overview</h2>
+                    </div>
                 </div>
                 <span className="role-pill">{roleLabel(user.role)}</span>
             </div>

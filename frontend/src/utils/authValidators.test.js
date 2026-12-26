@@ -21,6 +21,7 @@ test("registration validation checks password confirmation", () => {
     password: "Citizen123",
     confirm_password: "Citizen123",
     ward_no: "10",
+    avatar: { type: "image/png", size: 1024 },
   }), "");
   assert.match(validateRegistration({
     full_name: "Sita Sharma",
@@ -43,6 +44,7 @@ test("registration validation rejects weak passwords and invalid wards", () => {
     password: "Citizen123",
     confirm_password: "Citizen123",
     ward_no: "99",
+    avatar: { type: "image/png", size: 1024 },
   }), /Ward number/i);
 });
 

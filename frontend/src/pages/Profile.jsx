@@ -4,14 +4,13 @@ import Button from "../components/ui/Button.jsx";
 import { SuccessNotice } from "../components/ui/Feedback.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 import { formatDate } from "../utils/formatters.js";
+import Avatar from "../components/profile/Avatar.jsx";
+import AvatarManager from "../components/profile/AvatarManager.jsx";
 
 function roleLabel(role) {
   return role === "ward_admin" ? "Ward Administrator" : "Citizen";
 }
 
-function initials(name = "") {
-  return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "HS";
-}
 
 export default function Profile() {
   const { user } = useAuth();
@@ -27,7 +26,7 @@ export default function Profile() {
       {location.state?.updated && <SuccessNotice>Your profile has been updated successfully.</SuccessNotice>}
       <Card className="profile-card">
         <div className="profile-identity">
-          <div className="profile-avatar" aria-hidden="true">{initials(user?.full_name)}</div>
+          <Avatar avatarPath={user?.avatar_path} name={user?.full_name} size={76} />
           <div><span className="eyebrow">{roleLabel(user?.role)}</span><h2>{user?.full_name || "Account holder"}</h2><p>{user?.email}</p></div>
         </div>
         <div className="profile-details-grid">
@@ -39,6 +38,7 @@ export default function Profile() {
           <div><span>Account ID</span><strong>#{user?.user_id}</strong></div>
         </div>
       </Card>
+      <Card className="profile-avatar-settings"><AvatarManager /></Card>
       <p className="profile-security-note">Your account role and account ID are managed by the system and cannot be changed from this page.</p>
     </main>
   );

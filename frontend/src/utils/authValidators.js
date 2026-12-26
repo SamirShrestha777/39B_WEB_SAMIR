@@ -23,6 +23,11 @@ export function validateRegistration(values = {}) {
     return "Password must be between 8 and 72 characters.";
   }
   if (password !== confirmation) return "The passwords do not match.";
+  if (!values.avatar) return "Choose a profile picture to create your account.";
+  if (!["image/jpeg", "image/png", "image/webp"].includes(values.avatar.type)) {
+    return "Profile picture must be JPEG, PNG or WebP.";
+  }
+  if (values.avatar.size > 2 * 1024 * 1024) return "Profile picture must be 2 MB or smaller.";
   if (values.ward_no !== "" && values.ward_no != null) {
     const ward = Number(values.ward_no);
     if (!Number.isInteger(ward) || ward < 1 || ward > 35) {
