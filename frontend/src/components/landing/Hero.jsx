@@ -10,7 +10,6 @@ export default function Hero() {
       <div className="hero-orb hero-orb--two" />
       <div className="hero-inner">
         <div className="hero-copy">
-          <span className="eyebrow eyebrow--light"><span className="live-dot" /> Your neighbourhood, heard</span>
           <h1>Small local problems deserve <em>visible action.</em></h1>
           <p className="hero-lead">Spot a pothole, broken street light or water leak? Pin it, share it with your community and follow the path towards a fix.</p>
           <div className="hero-actions">

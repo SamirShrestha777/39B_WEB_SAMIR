@@ -35,7 +35,7 @@ The backend must be running and configured with `CLIENT_URL=http://localhost:517
 
 ## Authentication flow
 
-1. Register validates full name, email, password length, password confirmation and optional ward number, then sends `full_name`, `email`, `password`, and optional `ward_no` to `POST /api/auth/register`.
+1. Register validates full name, email, password length, password confirmation, optional ward number and the required Citizen profile picture, then sends `full_name`, `email`, `password`, optional `ward_no` and `avatar` as multipart form data to `POST /api/auth/register`.
 2. The backend creates a Citizen account. The user is redirected to Login because the registration endpoint does not automatically sign users in.
 3. Login sends email and password to `POST /api/auth/login`; the backend sets an httpOnly JWT cookie and returns the public user fields including `created_at`.
 4. On app startup, the authentication context calls `GET /api/auth/me` to restore an existing session.
@@ -64,3 +64,26 @@ The reusable `components/ui/FormField.jsx` automatically adds an accessible show
 - `routes/` contains `AppRoutes`, `GuestRoute` and `ProtectedRoute`.
 - `controllers/` remains as a project-specific layer for validation and API orchestration.
 - `utils/` contains validation, report helpers, formatters and geolocation helpers.
+
+
+## Sprint 5 — Profile Pictures, Comments and Announcements
+
+- Citizen registration requires a profile image; the browser shows a preview and validates type and size before submission.
+- Ward Admin profile pictures are optional because Admin accounts are provisioned separately.
+- The Profile page provides replace and delete controls through `components/profile/AvatarManager.jsx`.
+- `components/profile/Avatar.jsx` is reused in the navbar, account summary/dashboard, report cards, report detail pages, map popups and report comments.
+- Report evidence and Ward Announcement images can be uploaded using multipart form data.
+- Report details now include a comments area with commenter avatars and author/Admin delete permissions.
+- Citizens can view published Ward Announcements; Ward Admins manage announcements at `/admin/announcements`.
+- `api/profile.js`, `api/comments.js` and `api/announcements.js` keep API calls separate from pages and components.
+- `utils/assets.js` converts backend-relative upload paths into browser URLs.
+
+Uploaded images are stored on the backend disk under `backend/uploads/`, not in browser `localStorage`. The frontend receives a relative path from PostgreSQL and requests the image from the backend static `/uploads/` route.
+
+### Current location
+
+The geolocation helper tries high-accuracy browser location first and retries with lower accuracy when possible. It gives clear messages for permission denial, timeout, unavailable location and non-secure origins. Browsers require HTTPS for geolocation outside localhost. The map can still be set manually.
+
+### API environment
+
+Create `frontend/.env` from `.env.example` and set `VITE_API_BASE_URL=http://localhost:8000`. The browser sends the session cookie with credentialed API requests.
