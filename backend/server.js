@@ -9,6 +9,10 @@ import { errorHandler } from "./src/middleware/errorHandler.js";
 import { securityHeaders } from "./src/middleware/securityHeaders.js";
 import { initDb } from "./src/config/initDb.js";
 import cookieParser from "cookie-parser";
+import { UPLOAD_ROOT } from "./src/config/paths.js";
+import profileRoutes from "./src/routes/profileRoutes.js";
+import commentRoutes from "./src/routes/commentRoutes.js";
+import announcementRoutes from "./src/routes/announcementRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -21,6 +25,14 @@ app.use(logger);
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
+// Uploaded profile pictures and report evidence are stored locally in backend/uploads.
+app.use("/uploads", express.static(UPLOAD_ROOT, {
+  dotfiles: "deny",
+  index: false,
+  maxAge: "7d",
+  immutable: true,
+}));
+
 app.get("/", (req, res) => {
   res.send("Hamro Sahar backend says hello! Snap, share, repair!");
 });
@@ -29,13 +41,16 @@ app.get("/api/about", (req, res) => {
   res.json({
     project: "Hamro Sahar",
     tagline: "Snap, share, repair!",
-    sprint: 1,
-    version: "v0.1.0",
+    sprint: 5,
+    version: "v0.5.0",
   });
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/profile", profileRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/comments", commentRoutes);
+app.use("/api/announcements", announcementRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
