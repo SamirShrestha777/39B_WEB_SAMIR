@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https:https://hamro-sahar-api.vercel.app/"
+      "destination": "https://hamro-sahar-api.vercel.app/api/:path*"
     },
     {
       "source": "/(.*)",
