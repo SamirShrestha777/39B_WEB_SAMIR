@@ -1,7 +1,6 @@
-import { createContext, useEffect, useMemo, useState } from "react";
-import authController from "../controllers/authController.js";
-
-export const AuthContext = createContext(null);
+import { useEffect, useMemo, useState } from "react";
+import authController, { authApi } from "../api/auth.js";
+import { AuthContext } from "./AuthContext.js";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -28,6 +27,11 @@ export function AuthProvider({ children }) {
     isAuthenticated: Boolean(user),
     async login(credentials) {
       const nextUser = await authController.login(credentials);
+      setUser(nextUser);
+      return nextUser;
+    },
+    async loginWithGoogle(credential) {
+      const { user: nextUser } = await authApi.google(credential);
       setUser(nextUser);
       return nextUser;
     },

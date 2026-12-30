@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
-import FormField from "../components/ui/FormField.jsx";
+import FormField from "../components/ui/Input.jsx";
 import Button from "../components/ui/Button.jsx";
 import { ErrorNotice } from "../components/ui/Feedback.jsx";
-import AuthPageLayout from "../components/auth/AuthPageLayout.jsx";
+import GoogleButton from "../components/auth/GoogleButton.jsx";
+import AuthPageLayout from "../components/auth/AuthCard.jsx";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [values, setValues] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
@@ -25,6 +26,16 @@ export default function Login() {
       setError(requestError.message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleGoogle(credential) {
+    setError("");
+    try {
+      const user = await loginWithGoogle(credential);
+      navigate(user.role === "ward_admin" ? "/admin" : "/dashboard", { replace: true });
+    } catch (requestError) {
+      setError(requestError.message);
     }
   }
 
@@ -47,6 +58,7 @@ export default function Login() {
         <div className="auth-forgot-row"><Link to="/forgot-password">Forgot password?</Link></div>
         <Button type="submit" size="lg" disabled={busy}>{busy ? "Signing in…" : "Sign in"} <span>→</span></Button>
       </form>
+      <GoogleButton onCredential={handleGoogle} />
       <p className="auth-switch">New to Hamro Sahar? <Link to="/register">Create an account</Link></p>
       <p className="auth-hint">Demo accounts are documented in the project README when the backend seed script is used.</p>
     </AuthPageLayout>
