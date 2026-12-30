@@ -1,6 +1,6 @@
 import Card from "./Card.jsx";
 import { formatDate } from "../../utils/formatters.js";
-import Avatar from "../profile/Avatar.jsx";
+import Avatar from "./Avatar.jsx";
 
 function roleLabel(role) {
     if (role === "ward_admin") return "Ward Admin";

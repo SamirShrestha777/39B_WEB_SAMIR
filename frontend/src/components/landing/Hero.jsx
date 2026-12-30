@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import Button from "../ui/Button.jsx";
+import heroImage from "../../assets/hero.jpg";
 
 export default function Hero() {
   const { user } = useAuth();
@@ -21,17 +22,11 @@ export default function Hero() {
             <span>Built around community participation</span>
           </div>
         </div>
-        <div className="hero-visual" aria-label="Illustration of neighbourhood reports on a map">
-          <div className="visual-topline"><span><i /> NEIGHBOURHOOD WATCH</span><span>KATHMANDU VALLEY</span></div>
-          <div className="map-art">
-            <div className="map-road map-road--a" /><div className="map-road map-road--b" />
-            <div className="map-road map-road--c" /><div className="map-park park-a" /><div className="map-park park-b" />
-            <span className="map-pin map-pin--one">!</span><span className="map-pin map-pin--two">!</span><span className="map-pin map-pin--three">!</span>
-            <div className="map-label map-label--one">Baneshwor</div><div className="map-label map-label--two">Maitidevi</div>
-          </div>
-          <div className="visual-floating visual-floating--one"><span className="floating-icon">⌖</span><div><strong>Pin the problem</strong><small>Put it on the map</small></div></div>
-          <div className="visual-floating visual-floating--two"><span className="floating-icon floating-icon--green">✓</span><div><strong>Follow progress</strong><small>See status updates</small></div></div>
-          <div className="visual-footer"><span>One shared place for local issues</span><b>01 / 03</b></div>
+        <div className="hero-visual">
+          <img
+            src={heroImage}
+            alt="Aerial view of Boudhanath Stupa and the surrounding Kathmandu neighbourhood" className="hero-image"
+          />
         </div>
       </div>
       <div className="hero-bottom-rule"><span>REPORT</span><i /><span>PRIORITISE</span><i /><span>REPAIR</span></div>
