@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
 import { Lottie } from "lottie-react";
+import Skeleton from "./Skeleton.jsx";
 
-export function LoadingState({ label = "Loading…" }) {
-  return <div className="feedback-state"><Lottie src="/loading.json" className="lottie-loading" autoplay loop aria-hidden="true" />{label}</div>;
+export function LoadingState({ label = "Loading…", skeleton = false }) {
+  return (
+    <div className="feedback-state" role="status">
+      <Lottie src="/loading.json" className="lottie-loading" autoplay loop aria-hidden="true" />
+      {label}
+      {skeleton && <Skeleton />}
+    </div>
+  );
 }
 
 export function EmptyState({ title, message, action }) {
@@ -36,17 +43,16 @@ export function SuccessNotice({ children }) {
   );
 }
 
-// Large animation popup that closes itself.
-function ResultPopup({ src, role, children, onClose }) {
+// Large success animation that closes itself.
+export function SuccessPopup({ children, src = "/success.json" }) {
   const [open, setOpen] = useState(true);
-  const close = () => { setOpen(false); onClose?.(); };
   useEffect(() => {
-    const timer = setTimeout(close, 2800);
+    const timer = setTimeout(() => setOpen(false), 2800);
     return () => clearTimeout(timer);
   }, []);
   if (!open) return null;
   return (
-    <div className="success-popup" role={role} onClick={close}>
+    <div className="success-popup" role="status" onClick={() => setOpen(false)}>
       <div className="success-popup__card">
         <Lottie src={src} className="success-popup__animation" autoplay loop aria-hidden="true" />
         <strong>{children}</strong>
@@ -54,22 +60,33 @@ function ResultPopup({ src, role, children, onClose }) {
     </div>
   );
 }
+// Error popup that closes on click or after 3 seconds.
+export function ErrorPopup({ children, message, onClose }) {
+  const [open, setOpen] = useState(true);
+  const text = children || message;
 
-export function SuccessPopup(props) {
-  return <ResultPopup src="/success.json" role="status" {...props} />;
-}
+  function close() {
+    setOpen(false);
+    onClose?.();
+  }
 
-export function ErrorPopup(props) {
-  return <ResultPopup src="/error.json" role="alert" {...props} />;
-}
+  useEffect(() => {
+    setOpen(true);
+    const timer = setTimeout(close, 3000);
+    return () => clearTimeout(timer);
+  }, [text]);
 
-export function SkeletonList({ label, count = 3 }) {
+  if (!open || !text) return null;
   return (
-    <div className="skeleton-list" aria-busy="true">
-      <LoadingState label={label} />
-      {Array.from({ length: count }, (_, i) => (
-        <div className="skeleton-card" key={i} aria-hidden="true"><i /><i /><i /></div>
-      ))}
+    <div className="success-popup" role="alert" onClick={close}>
+      <div className="success-popup__card">
+        <Lottie src="/error.json" className="success-popup__animation" autoplay loop />
+        <strong>{text}</strong>
+      </div>
     </div>
   );
+}
+
+export function SkeletonList({ label }) {
+  return <LoadingState label={label} skeleton />;
 }

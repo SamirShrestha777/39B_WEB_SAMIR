@@ -29,7 +29,7 @@ export default function Hero() {
           />
         </div>
       </div>
-      <div className="hero-bottom-rule"><span>REPORT</span><i /><span>PRIORITISE</span><i /><span>REPAIR</span></div>
+      <div className="hero-bottom-rule"><span>REPORT</span><span>PRIORITISE</span><span>REPAIR</span></div>
     </section>
   );
 }
