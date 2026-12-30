@@ -1,3 +1,4 @@
+import { cleanReportPayload } from "../utils/reportHelpers.js";
 import { apiRequest } from "./client.js";
 
 function toQuery(params = {}) {
@@ -57,3 +58,33 @@ export const reportApi = {
     return apiRequest(`/api/reports/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
 };
+
+// Validation and data helpers used by the pages.
+const reportController = {
+  list(filters = {}) {
+    return reportApi.list(filters);
+  },
+  nearby(params) {
+    return reportApi.nearby(params);
+  },
+  mine() {
+    return reportApi.mine();
+  },
+  get(id) {
+    return reportApi.getById(id);
+  },
+  create(values) {
+    return reportApi.create({ ...cleanReportPayload(values), photo: values.photo || null });
+  },
+  update(id, values) {
+    return reportApi.update(id, { ...cleanReportPayload(values), photo: values.photo || null });
+  },
+  updateStatus(id, status) {
+    return reportApi.updateStatus(id, status);
+  },
+  remove(id) {
+    return reportApi.remove(id);
+  },
+};
+
+export default reportController;

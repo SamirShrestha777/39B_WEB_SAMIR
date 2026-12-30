@@ -4,8 +4,8 @@ import Button from "../components/ui/Button.jsx";
 import { SuccessNotice } from "../components/ui/Feedback.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 import { formatDate } from "../utils/formatters.js";
-import Avatar from "../components/profile/Avatar.jsx";
-import AvatarManager from "../components/profile/AvatarManager.jsx";
+import Avatar from "../components/ui/Avatar.jsx";
+import AvatarManager from "../components/profile/AvatarUploader.jsx";
 
 function roleLabel(role) {
   return role === "ward_admin" ? "Ward Administrator" : "Citizen";

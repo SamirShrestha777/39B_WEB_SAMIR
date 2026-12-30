@@ -1,4 +1,4 @@
-import { categoryLabel } from "../utils/reportHelpers.js";
+import { categoryLabel } from "./reportHelpers.js";
 
 export function formatDate(value) {
   if (!value) return "Date unavailable";

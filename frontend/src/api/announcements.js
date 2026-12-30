@@ -21,3 +21,14 @@ export const announcementsApi = {
   update(id, values) { return apiRequest(`/api/announcements/${encodeURIComponent(id)}`, { method: "PUT", body: toFormData(values) }); },
   remove(id) { return apiRequest(`/api/announcements/${encodeURIComponent(id)}`, { method: "DELETE" }); },
 };
+
+// Validation and data helpers used by the pages.
+const announcementController = {
+  list() { return announcementsApi.list(); },
+  listForAdmin() { return announcementsApi.listForAdmin(); },
+  create(values) { return announcementsApi.create(values); },
+  update(id, values) { return announcementsApi.update(id, values); },
+  remove(id) { return announcementsApi.remove(id); },
+};
+
+export default announcementController;

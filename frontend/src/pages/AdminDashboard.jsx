@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import Card from "../components/ui/Card.jsx";
 import Button from "../components/ui/Button.jsx";
-import FormField from "../components/ui/FormField.jsx";
+import FormField from "../components/ui/Input.jsx";
 import StatusBadge from "../components/ui/StatusBadge.jsx";
 import { ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
-import reportController from "../controllers/reportController.js";
+import reportController from "../api/reports.js";
 import { REPORT_STATUSES, REPORT_CATEGORIES } from "../utils/reportHelpers.js";
 import { formatDate } from "../utils/formatters.js";
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
 import AccountSummary from "../components/ui/AccountSummary.jsx";
-import Avatar from "../components/profile/Avatar.jsx";
+import Avatar from "../components/ui/Avatar.jsx";
 
 export default function AdminDashboard() {
   const { user } = useAuth();

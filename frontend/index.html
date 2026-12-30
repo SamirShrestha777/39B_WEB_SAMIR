@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const saved = localStorage.getItem("theme");
+        const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = saved || (dark ? "dark" : "light");
+      } catch {}
+    </script>
     <meta name="theme-color" content="#123d37" />
     <link rel="icon" type="image/webp" href="/hamro-sahar-logo.webp" />
     <meta name="description" content="Hamro Sahar helps Kathmandu Valley residents report local civic issues, explore nearby problems and follow repair progress." />

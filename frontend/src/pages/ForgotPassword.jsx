@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import FormField from "../components/ui/FormField.jsx";
+import FormField from "../components/ui/Input.jsx";
 import Button from "../components/ui/Button.jsx";
 import { SuccessNotice } from "../components/ui/Feedback.jsx";
 import { validateForgotPassword } from "../utils/validators.js";
+import { authApi } from "../api/auth.js";
 
 // The form is kept in the same page file, while validation stays in utils.
 function ForgotPasswordForm({ email, error, onEmailChange, onSubmit }) {
@@ -37,7 +38,9 @@ export default function ForgotPassword() {
     if (error) setError("");
   }
 
-  function handleSubmit(event) {
+  const [sending, setSending] = useState(false);
+
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const validationError = validateForgotPassword({ email });
@@ -45,8 +48,16 @@ export default function ForgotPassword() {
 
     if (validationError) return;
 
-    // Frontend-only demonstration: no password-reset email is sent.
-    setSubmitted(true);
+    if (sending) return;
+    setSending(true);
+    try {
+      await authApi.forgotPassword(email.trim());
+      setSubmitted(true);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSending(false);
+    }
   }
 
   function handleTryAnotherEmail() {
@@ -60,12 +71,12 @@ export default function ForgotPassword() {
       <section className="auth-aside">
         <span className="eyebrow eyebrow--light">Account support</span>
         <h1>Let’s get you back to your neighbourhood.</h1>
-        <p>Enter the email address associated with your Hamro Sahar account. This page currently demonstrates the reset-request interface only.</p>
+        <p>Enter the email address associated with your Hamro Sahar account. We will email you a reset link.</p>
         <div className="auth-aside__note">
           <span aria-hidden="true">✉</span>
           <div>
             <strong>Your account, your community</strong>
-            <small>Password reset email delivery is not connected in this frontend demo.</small>
+            <small>The reset link expires after 15 minutes.</small>
           </div>
         </div>
       </section>
@@ -79,7 +90,7 @@ export default function ForgotPassword() {
           {submitted ? (
             <>
               <SuccessNotice>
-                Your email address passed validation. No reset email has been sent because email delivery is not connected yet.
+                If that email is registered, a reset link has been sent. Check your inbox and spam folder.
               </SuccessNotice>
               <p className="auth-reset-email">Email entered: <strong>{email.trim()}</strong></p>
               <Button type="button" variant="outline" className="auth-full-button" onClick={handleTryAnotherEmail}>

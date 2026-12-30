@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Card from "../components/ui/Card.jsx";
 import Button from "../components/ui/Button.jsx";
-import FormField from "../components/ui/FormField.jsx";
+import FormField from "../components/ui/Input.jsx";
 import { ErrorNotice } from "../components/ui/Feedback.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 

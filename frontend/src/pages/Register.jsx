@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
-import FormField from "../components/ui/FormField.jsx";
+import FormField from "../components/ui/Input.jsx";
 import Button from "../components/ui/Button.jsx";
 import { ErrorNotice, SuccessNotice } from "../components/ui/Feedback.jsx";
-import AuthPageLayout from "../components/auth/AuthPageLayout.jsx";
+import AuthPageLayout from "../components/auth/AuthCard.jsx";
 import ImageUploadField from "../components/ui/ImageUploadField.jsx";
 
 export default function Register() {
