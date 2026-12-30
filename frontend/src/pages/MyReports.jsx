@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Card from "../components/ui/Card.jsx";
 import Button from "../components/ui/Button.jsx";
 import StatusBadge from "../components/ui/StatusBadge.jsx";
-import { EmptyState, ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
+import { EmptyState, ErrorNotice, SkeletonList } from "../components/ui/Feedback.jsx";
 import reportController from "../api/reports.js";
 import EditReportDialog from "../components/reports/EditReportDialog.jsx";
 import { reportIsEditable } from "../utils/reportHelpers.js";
@@ -36,7 +36,7 @@ export default function MyReports() {
     <main className="dashboard-main">
         <div className="dashboard-heading"><div><span className="eyebrow">Your activity</span><h1>My reports</h1><p>See the issues you have submitted and their latest status.</p></div></div>
         <ErrorNotice>{error}</ErrorNotice>
-        {loading ? <LoadingState label="Loading your reports…" /> : reports.length ? (
+        {loading ? <SkeletonList label="Loading your reports…" /> : reports.length ? (
           <div className="my-report-grid">
             {reports.map((report) => (
               <Card className="my-report-card" key={report.report_id}>

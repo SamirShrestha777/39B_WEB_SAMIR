@@ -2356,7 +2356,7 @@ textarea.form-control {
   }
 }
 
-/* Sprint 4 — citizen and ward-administrator profile pages. */
+/* Sprint 4, citizen and ward-administrator profile pages. */
 .profile-card {
   padding: 30px;
 }
@@ -2483,7 +2483,7 @@ textarea.form-control {
   }
 }
 
-/* Sprint 5 — profile photos, report evidence and community comments. */
+/* Sprint 5, profile photos, report evidence and community comments. */
 .user-avatar {
   display: inline-grid;
   place-items: center;
@@ -2989,7 +2989,7 @@ textarea.form-control {
   }
 }
 
-/* Sprint 5 — ward announcements, evidence media and broader desktop layouts. */
+/* Sprint 5, ward announcements, evidence media and broader desktop layouts. */
 .announcements-page,
 .admin-announcements-page {
   width: min(1380px, calc(100% - 56px));
@@ -3263,7 +3263,7 @@ textarea.form-control {
   }
 }
 
-/* Sprint 5 — reporter identity in map popups. */
+/* Sprint 5, reporter identity in map popups. */
 .map-popup__reporter {
   display: flex;
   align-items: center;
@@ -3284,7 +3284,7 @@ textarea.form-control {
 }
 
 
-/* Sprint 5 — role-based 403 page. */
+/* Sprint 5, role-based 403 page. */
 .forbidden-page {
   width: min(100% - 40px, 760px);
   min-height: 56vh;
@@ -3322,7 +3322,7 @@ textarea.form-control {
   line-height: 1.7;
 }
 
-/* Sprint 5 refinement — modern image selection and guided crop workflow. */
+/* Sprint 5 refinement, modern image selection and guided crop workflow. */
 .image-upload-field {
   display: flex;
   min-width: 0;
@@ -3742,7 +3742,7 @@ textarea.form-control {
 }
 
 
-/* Sprint 5 — announcement crop consistency, live card preview and full-size image view. */
+/* Sprint 5, announcement crop consistency, live card preview and full-size image view. */
 .announcement-live-preview {
   display: grid;
   gap: 12px;
@@ -4300,4 +4300,112 @@ textarea,
   .hero-image {
     max-width: 800px;
   }
+}
+
+.lottie-loading {
+  width: 140px !important;
+  height: 140px !important;
+}
+
+.lottie-error {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+
+.success-popup__animation {
+  width: min(320px, 70vw) !important;
+  height: min(320px, 70vw) !important;
+}
+
+.mail-sent {
+  text-align: center;
+}
+
+.lottie-mail {
+  width: min(280px, 100%);
+  margin: 0 auto;
+}
+
+.skeleton-list {
+  display: grid;
+  gap: 12px;
+}
+
+.skeleton-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(128, 140, 160, 0.25);
+}
+
+.skeleton-card i {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(128, 140, 160, 0.25);
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.skeleton-card i:first-child {
+  width: 45%;
+  height: 18px;
+}
+
+.skeleton-card i:last-child {
+  width: 70%;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.feature-card,
+.step-row {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-radius: 16px;
+}
+
+.feature-card:hover,
+.step-row:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-card i {
+    animation: none;
+  }
+
+  .feature-card,
+  .step-row {
+    transition: none;
+  }
+
+  .feature-card:hover,
+  .step-row:hover {
+    transform: none;
+  }
+}
+
+.auth-aside__note>span:has(.auth-note-animation) {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f1f8f5 !important;
+}
+
+.auth-note-animation {
+  width: 48px;
+  height: 48px;
+}
+
+.google-button {
+  color-scheme: light;
 }

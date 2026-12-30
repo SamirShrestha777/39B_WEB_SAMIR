@@ -1,3 +1,5 @@
+import { Lottie } from "lottie-react";
+
 export default function AuthPageLayout({
   className = "",
   eyebrow,
@@ -15,7 +17,11 @@ export default function AuthPageLayout({
         <h1>{heading}</h1>
         <p>{description}</p>
         <div className="auth-aside__note">
-          <span>{noteIcon}</span>
+          <span>
+            {noteIcon === "⌖"
+              ? <Lottie src="/location.json" className="auth-note-animation" autoplay loop aria-hidden="true" />
+              : noteIcon}
+          </span>
           <div><strong>{noteTitle}</strong><small>{noteDescription}</small></div>
         </div>
       </div>

@@ -40,7 +40,8 @@ export async function googleLogin(req, res) {
 
     const email = profile.email.toLowerCase();
     let user = await findByEmail(email);
-    if (!user) {
+    const isNew = !user;
+    if (isNew) {
         // Random password: the person can set a real one with "Forgot password".
         const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
         const name = (profile.name || email.split("@")[0]).slice(0, 100);
@@ -49,5 +50,5 @@ export async function googleLogin(req, res) {
     }
 
     res.cookie(COOKIE_NAME, signToken(user.user_id), cookieOptions);
-    res.json({ message: "Logged in successfully", user: await findById(user.user_id) });
+    res.json({ message: "Logged in successfully", user: await findById(user.user_id), is_new: isNew });
 }

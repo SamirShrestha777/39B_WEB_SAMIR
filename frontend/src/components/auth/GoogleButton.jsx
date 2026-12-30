@@ -23,7 +23,13 @@ export default function GoogleButton({ onCredential }) {
         client_id: CLIENT_ID,
         callback: ({ credential }) => callback.current(credential),
       });
-      window.google.accounts.id.renderButton(box.current, { theme: "outline", size: "large", width: 320, text: "continue_with" });
+      window.google.accounts.id.renderButton(box.current, {
+        type: "icon",
+        shape: "circle",
+        theme: "outline",
+        size: "large",
+        locale: "en",
+      });
     }
     render();
     script.addEventListener("load", render);

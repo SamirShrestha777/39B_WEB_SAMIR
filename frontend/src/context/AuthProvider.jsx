@@ -31,7 +31,8 @@ export function AuthProvider({ children }) {
       return nextUser;
     },
     async loginWithGoogle(credential) {
-      const { user: nextUser } = await authApi.google(credential);
+      const { user: nextUser, is_new: isNew } = await authApi.google(credential);
+      if (isNew) sessionStorage.setItem("accountCreated", "1");
       setUser(nextUser);
       return nextUser;
     },

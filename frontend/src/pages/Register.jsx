@@ -2,13 +2,15 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
 import FormField from "../components/ui/Input.jsx";
+import GoogleButton from "../components/auth/GoogleButton.jsx";
 import Button from "../components/ui/Button.jsx";
-import { ErrorNotice, SuccessNotice } from "../components/ui/Feedback.jsx";
+import { ErrorNotice, ErrorPopup, SuccessPopup } from "../components/ui/Feedback.jsx";
 import AuthPageLayout from "../components/auth/AuthCard.jsx";
 import ImageUploadField from "../components/ui/ImageUploadField.jsx";
 
 export default function Register() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
+  const [failed, setFailed] = useState(0);
   const navigate = useNavigate();
   const [values, setValues] = useState({ full_name: "", email: "", password: "", confirm_password: "", ward_no: "", avatar: null });
   const [error, setError] = useState("");
@@ -34,12 +36,23 @@ export default function Register() {
     }
     try {
       await register(values);
-      setSuccess("Your citizen account has been created. Please log in to continue.");
-      window.setTimeout(() => navigate("/login", { replace: true }), 900);
+      setSuccess("Account created successfully. Please log in.");
+      window.setTimeout(() => navigate("/login", { replace: true }), 2800);
     } catch (requestError) {
       setError(requestError.message);
-    } finally {
+      setFailed((count) => count + 1);
       setBusy(false);
+    }
+  }
+
+  async function handleGoogle(credential) {
+    setError("");
+    try {
+      const user = await loginWithGoogle(credential);
+      navigate(user.role === "ward_admin" ? "/admin" : "/dashboard", { replace: true });
+    } catch (requestError) {
+      setError(requestError.message);
+      setFailed((count) => count + 1);
     }
   }
 
@@ -57,7 +70,8 @@ export default function Register() {
       <h2>Create your account</h2>
       <p className="muted">New public registrations are created as citizen accounts.</p>
       <ErrorNotice>{error}</ErrorNotice>
-      <SuccessNotice>{success}</SuccessNotice>
+      {success && <SuccessPopup>{success}</SuccessPopup>}
+      {failed > 0 && <ErrorPopup key={failed}>Account could not be created</ErrorPopup>}
       <form onSubmit={handleSubmit} className="form-stack">
         <FormField label="Full name" autoComplete="name" placeholder="Your name" value={values.full_name} onChange={(e) => setValues({ ...values, full_name: e.target.value })} required minLength={2} maxLength={100} />
         <FormField label="Email address" type="email" autoComplete="email" placeholder="you@example.com" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} required maxLength={255} />
@@ -85,6 +99,8 @@ export default function Register() {
         </label>
         <Button type="submit" size="lg" disabled={busy}>{busy ? "Creating account…" : "Create citizen account"} <span>→</span></Button>
       </form>
+      <GoogleButton onCredential={handleGoogle} />
+      <p className="muted">By continuing with Google you agree to the <Link to="/terms-and-conditions">Terms and Conditions</Link>.</p>
       <p className="auth-switch">Already registered? <Link to="/login">Log in</Link></p>
     </AuthPageLayout>
   );

@@ -3,7 +3,7 @@ import Card from "../components/ui/Card.jsx";
 import Button from "../components/ui/Button.jsx";
 import FormField from "../components/ui/Input.jsx";
 import StatusBadge from "../components/ui/StatusBadge.jsx";
-import { ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
+import { ErrorNotice, SkeletonList } from "../components/ui/Feedback.jsx";
 import reportController from "../api/reports.js";
 import { REPORT_STATUSES, REPORT_CATEGORIES } from "../utils/reportHelpers.js";
 import { formatDate } from "../utils/formatters.js";
@@ -77,7 +77,7 @@ export default function AdminDashboard() {
           <Button variant="outline" onClick={load}>Refresh</Button>
         </div>
         <ErrorNotice>{error}</ErrorNotice>
-        {loading ? <LoadingState label="Loading ward reports…" /> : reports.length ? (
+        {loading ? <SkeletonList label="Loading ward reports…" /> : reports.length ? (
           <div className="admin-report-list">
             {reports.map((report) => (
               <Card className="admin-report-row" key={report.report_id}>

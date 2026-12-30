@@ -1,4 +1,4 @@
-# Hamro Sahar — Snap, share, repair!
+# Hamro Sahar, Snap, share, repair!
 
 A civic issue reporting web app for Kathmandu Valley. Citizens report problems such as potholes, broken street lights, garbage and water leaks. Ward administrators update their status and publish announcements.
 

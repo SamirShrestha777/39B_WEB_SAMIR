@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import FormField from "../components/ui/Input.jsx";
+import { Lottie } from "lottie-react";
 import Button from "../components/ui/Button.jsx";
-import { SuccessNotice } from "../components/ui/Feedback.jsx";
+import { ErrorPopup } from "../components/ui/Feedback.jsx";
 import { validateForgotPassword } from "../utils/validators.js";
 import { authApi } from "../api/auth.js";
 
@@ -39,6 +40,7 @@ export default function ForgotPassword() {
   }
 
   const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(0);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -55,6 +57,7 @@ export default function ForgotPassword() {
       setSubmitted(true);
     } catch (requestError) {
       setError(requestError.message);
+      setFailed((count) => count + 1);
     } finally {
       setSending(false);
     }
@@ -68,6 +71,7 @@ export default function ForgotPassword() {
 
   return (
     <main className="auth-page">
+      {failed > 0 && <ErrorPopup key={failed}>Email could not be sent</ErrorPopup>}
       <section className="auth-aside">
         <span className="eyebrow eyebrow--light">Account support</span>
         <h1>Let’s get you back to your neighbourhood.</h1>
@@ -89,9 +93,10 @@ export default function ForgotPassword() {
 
           {submitted ? (
             <>
-              <SuccessNotice>
-                If that email is registered, a reset link has been sent. Check your inbox and spam folder.
-              </SuccessNotice>
+              <div className="mail-sent" role="status">
+                <Lottie src="/mail-sent.json" className="lottie-mail" autoplay loop aria-hidden="true" />
+                <p>If that email is registered, a reset link has been sent. Check your inbox and spam folder.</p>
+              </div>
               <p className="auth-reset-email">Email entered: <strong>{email.trim()}</strong></p>
               <Button type="button" variant="outline" className="auth-full-button" onClick={handleTryAnotherEmail}>
                 Try another email

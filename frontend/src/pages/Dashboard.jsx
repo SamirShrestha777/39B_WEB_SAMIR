@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../components/ui/Button.jsx";
 import AccountSummary from "../components/ui/AccountSummary.jsx";
 import FormField from "../components/ui/Input.jsx";
 import ReportCard from "../components/reports/ReportCard.jsx";
 import ReportMap from "../components/reports/ReportMap.jsx";
-import { EmptyState, ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
+import { EmptyState, ErrorNotice, SkeletonList, SuccessPopup } from "../components/ui/Feedback.jsx";
 import reportController from "../api/reports.js";
 import { DEFAULT_MAP_CENTER, REPORT_CATEGORIES, REPORT_STATUSES } from "../utils/reportHelpers.js";
 import { getCurrentPosition } from "../utils/geolocation.js";
@@ -29,47 +29,42 @@ export default function Dashboard() {
     resolved: reports.filter((item) => item.status === "Resolved").length,
   }), [reports]);
 
-  async function loadReports(nextFilters = filters) {
+  const isAdmin = user?.role === "ward_admin";
+  const [scope, setScope] = useState(isAdmin ? "all" : "nearby");
+  const latest = useRef(0);
+  const [welcome] = useState(() => sessionStorage.getItem("accountCreated") === "1");
+  useEffect(() => { sessionStorage.removeItem("accountCreated"); }, []);
+
+  // Citizens see reports within 3 km. "All areas" or a ward filter searches further.
+  async function loadReports(nextFilters = filters, nextScope = scope) {
+    const request = ++latest.current;
     setLoading(true);
     setError("");
+    setLocationMessage("");
     try {
-      const data = await reportController.list(nextFilters);
-      setReports(Array.isArray(data) ? data : []);
+      let list;
+      if (nextScope === "all" || nextFilters.ward_no) {
+        list = await reportController.list(nextFilters);
+      } else {
+        setLocating(true);
+        const position = await getCurrentPosition();
+        setCenter([position.latitude, position.longitude]);
+        setUserLocation(position);
+        const result = await reportController.nearby({ lat: position.latitude, lng: position.longitude, radius_km: 3, ...nextFilters });
+        list = [...(result.reports || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        if (request === latest.current) setLocationMessage("Showing reports within 3 km of you.");
+      }
+      if (request === latest.current) setReports(Array.isArray(list) ? list : []);
     } catch (requestError) {
-      setError(requestError.message);
+      if (request !== latest.current) return;
+      setReports([]);
+      setError(`${requestError.message || "Could not load reports."} Allow location access to see nearby reports, or choose All areas.`);
     } finally {
-      setLoading(false);
+      if (request === latest.current) { setLoading(false); setLocating(false); }
     }
   }
 
-  useEffect(() => { loadReports({}); }, []);
-
-  async function handleNearby() {
-    if (locating) return;
-    setLocating(true);
-    setLocationMessage("Checking browser permission and detecting your location…");
-    try {
-      const position = await getCurrentPosition();
-      setCenter([position.latitude, position.longitude]);
-      setUserLocation(position);
-      setLoading(true);
-      const result = await reportController.nearby({
-        lat: position.latitude,
-        lng: position.longitude,
-        radius_km: 20,
-        ...filters,
-      });
-      setReports(result.reports || []);
-      const accuracyNote = position.accuracy ? ` Location accuracy is approximately ${position.accuracy} m.` : "";
-      setLocationMessage(`Showing reports within ${result.radius_km} km of your location.${accuracyNote}`);
-      setError("");
-    } catch (requestError) {
-      setLocationMessage(requestError.message || "Could not detect your location.");
-    } finally {
-      setLoading(false);
-      setLocating(false);
-    }
-  }
+  useEffect(() => { loadReports(); }, []);
 
   function applyFilter(key, value) {
     const next = { ...filters, [key]: value };
@@ -79,6 +74,7 @@ export default function Dashboard() {
 
   return (
     <main className="dashboard-main">
+        {welcome && <SuccessPopup>Account created successfully</SuccessPopup>}
         <div className="dashboard-heading">
           <div><span className="eyebrow">Community issue map</span><h1>Good to see you, {user?.full_name?.split(" ")[0] || "neighbour"}.</h1><p>Explore civic issues reported around Kathmandu Valley.</p></div>
           <Link to="/report/new"><Button size="lg">＋ Report an issue</Button></Link>
@@ -95,9 +91,12 @@ export default function Dashboard() {
 
         <div className="dashboard-toolbar">
           <div><h2>Explore local reports</h2><p>Use the filters to narrow the report list and map.</p></div>
-          <Button type="button" variant="outline" onClick={handleNearby} disabled={locating}>{locating ? "Finding your location…" : "⌖ Use my location"}</Button>
+          <Button type="button" variant="outline" onClick={() => { setScope("nearby"); loadReports({ ...filters, ward_no: "" }, "nearby"); setFilters({ ...filters, ward_no: "" }); }} disabled={locating}>{locating ? "Finding your location…" : "⌖ Use my location"}</Button>
         </div>
         <div className="filter-bar">
+          <FormField label="Area" as="select" value={filters.ward_no ? "all" : scope} onChange={(e) => { const next = { ...filters, ward_no: "" }; setFilters(next); setScope(e.target.value); loadReports(next, e.target.value); }}>
+            <option value="nearby">Within 3 km</option><option value="all">All areas</option>
+          </FormField>
           <FormField label="Category" as="select" value={filters.category} onChange={(e) => applyFilter("category", e.target.value)}>
             <option value="">All categories</option>{REPORT_CATEGORIES.map((item) => <option value={item.value} key={item.value}>{item.label}</option>)}
           </FormField>
@@ -107,7 +106,7 @@ export default function Dashboard() {
           <FormField label="Ward" as="select" value={filters.ward_no} onChange={(e) => applyFilter("ward_no", e.target.value)}>
             <option value="">All wards</option>{Array.from({ length: 35 }, (_, index) => index + 1).map((n) => <option key={n} value={n}>Ward {n}</option>)}
           </FormField>
-          <Button variant="ghost" onClick={() => { const empty = { category: "", status: "", ward_no: "" }; setFilters(empty); loadReports(empty); }}>Reset</Button>
+          <Button variant="ghost" onClick={() => { const empty = { category: "", status: "", ward_no: "" }; const area = isAdmin ? "all" : "nearby"; setFilters(empty); setScope(area); loadReports(empty, area); }}>Reset</Button>
         </div>
         {locationMessage && <p className="inline-message">{locationMessage}</p>}
         <ErrorNotice>{error}</ErrorNotice>
@@ -118,7 +117,7 @@ export default function Dashboard() {
           </section>
           <aside className="report-list-panel">
             <div className="panel-heading"><div><strong>Recent reports</strong><span>Latest community updates</span></div></div>
-            {loading ? <LoadingState label="Loading reports…" /> : reports.length ? <div className="report-list">{reports.slice(0, 8).map((report) => <ReportCard report={report} compact key={report.report_id} />)}</div> : <EmptyState title="No reports found" message="Try changing the filters or be the first to report an issue in this area." action={<Link to="/report/new" className="text-link">Create a report →</Link>} />}
+            {loading ? <SkeletonList label="Loading reports…" /> : reports.length ? <div className="report-list">{reports.slice(0, 8).map((report) => <ReportCard report={report} compact key={report.report_id} />)}</div> : <EmptyState title="No reports found" message="Try changing the filters or be the first to report an issue in this area." action={<Link to="/report/new" className="text-link">Create a report →</Link>} />}
           </aside>
         </div>
         <div className="roadmap-note"><strong>Next development steps</strong><span>Potential future improvements include community voting, duplicate-report warnings, work-order assignment and formal repair verification.</span></div>
