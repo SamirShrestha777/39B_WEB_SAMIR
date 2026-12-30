@@ -110,11 +110,11 @@ export const uploadAvatar = createImageUploader({
 export const uploadReportPhoto = createImageUploader({
   folder: "reports",
   field: "photo",
-  maxSize: 5 * 1024 * 1024,
+  maxSize: 4 * 1024 * 1024,
 });
 
 export const uploadAnnouncementImage = createImageUploader({
   folder: "announcements",
   field: "image",
-  maxSize: 5 * 1024 * 1024,
+  maxSize: 4 * 1024 * 1024,
 });

@@ -11,7 +11,7 @@ export default function ImageUploadField({
   aspectRatio = 1,
   outputWidth = 512,
   outputHeight = 512,
-  maxSize = 5 * 1024 * 1024,
+  maxSize = 4 * 1024 * 1024,
   acceptedTypes = DEFAULT_TYPES,
   helperText = "JPEG, PNG or WebP image.",
   buttonText = "Choose image",

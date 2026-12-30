@@ -15,7 +15,7 @@ const sections = [
     },
     {
         title: "4. Location and photographs",
-        body: "A report may include a map location and descriptive information. Check the selected pin before submitting. Do not knowingly include identifiable faces, vehicle registration details, private addresses, or other personal information in report images or descriptions. You may attach an optional JPEG, PNG or WebP photograph (up to 5 MB) to help explain the reported issue. Avoid uploading identifiable faces, vehicle registration details, private addresses or other personal information.",
+        body: "A report may include a map location and descriptive information. Check the selected pin before submitting. Do not knowingly include identifiable faces, vehicle registration details, private addresses, or other personal information in report images or descriptions. You may attach an optional JPEG, PNG or WebP photograph (up to 4 MB) to help explain the reported issue. Avoid uploading identifiable faces, vehicle registration details, private addresses or other personal information.",
     },
     {
         title: "5. Report visibility and status",

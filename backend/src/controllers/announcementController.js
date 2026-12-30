@@ -39,7 +39,7 @@ export async function getAllForAdmin(req, res) {
 }
 
 export async function create(req, res) {
-  const imagePath = req.file ? `announcements/${req.file.filename}` : null;
+  const imagePath = req.file ? req.file.storedPath : null;
   let announcement;
   try {
     announcement = await createAnnouncement({
@@ -56,7 +56,7 @@ export async function create(req, res) {
 
 export async function update(req, res) {
   const id = parseId(req.params.id);
-  const imagePath = req.file ? `announcements/${req.file.filename}` : null;
+  const imagePath = req.file ? req.file.storedPath : null;
   let existing;
   let announcement;
   try {

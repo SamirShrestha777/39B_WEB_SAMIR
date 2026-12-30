@@ -5,7 +5,7 @@ import { removeUpload } from "../utils/files.js";
 export async function updateAvatar(req, res) {
   if (!req.file) throw new AppError("Choose a profile picture to upload", 400);
 
-  const newPath = `avatars/${req.file.filename}`;
+  const newPath = req.file.storedPath;
   const oldPath = req.user.avatar_path;
   let user;
   try {

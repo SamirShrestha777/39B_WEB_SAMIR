@@ -90,10 +90,10 @@ export default function AdminAnnouncements() {
             outputHeight={900}
             allowFitWholeImage
             preview={false}
-            maxSize={5 * 1024 * 1024}
+            maxSize={4 * 1024 * 1024}
             buttonText="Add announcement photo"
             cropTitle="Crop announcement image"
-            helperText="JPEG, PNG or WebP · up to 5 MB. Move and zoom the 4:3 preview, or fit the complete notice without cropping."
+            helperText="JPEG, PNG or WebP · up to 4 MB. Move and zoom the 4:3 preview, or fit the complete notice without cropping."
           />
           {existingImage && !previewImageUrl && <div className="announcement-existing-image"><span className="eyebrow">Current announcement image</span><img className="report-photo-preview" src={existingImage} alt="Current announcement" /></div>}
           <section className="announcement-live-preview" aria-live="polite">

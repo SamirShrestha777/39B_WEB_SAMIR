@@ -7,10 +7,11 @@ import { AppError } from "../utils/AppError.js";
 import { signToken, COOKIE_NAME, cookieOptions } from "../utils/token.js";
 import { createUser, findByEmail, findById } from "../models/userModel.js";
 import { UPLOAD_ROOT } from "../config/paths.js";
+import { storeImage } from "../utils/storage.js";
 
 const client = new OAuth2Client();
 
-// Copy the Google photo into uploads/avatars. Login still works if this fails.
+// Copy the Google photo into avatar storage. Login still works if this fails.
 async function savePhoto(url) {
     try {
         const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
@@ -18,7 +19,7 @@ async function savePhoto(url) {
         const name = `avatars/${crypto.randomUUID()}.jpg`;
         await fs.mkdir(path.join(UPLOAD_ROOT, "avatars"), { recursive: true });
         await fs.writeFile(path.join(UPLOAD_ROOT, name), Buffer.from(await response.arrayBuffer()));
-        return name;
+        return await storeImage(path.join(UPLOAD_ROOT, name), name);
     } catch {
         return null;
     }
