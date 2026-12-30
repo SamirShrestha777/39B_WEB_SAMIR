@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { profileApi } from "../../api/profile.js";
 import { useAuth } from "../../hooks/useAuth.js";
-import Avatar from "./Avatar.jsx";
+import Avatar from "../ui/Avatar.jsx";
 import Button from "../ui/Button.jsx";
 import ImageUploadField from "../ui/ImageUploadField.jsx";
 

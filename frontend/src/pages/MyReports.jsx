@@ -3,12 +3,12 @@ import Card from "../components/ui/Card.jsx";
 import Button from "../components/ui/Button.jsx";
 import StatusBadge from "../components/ui/StatusBadge.jsx";
 import { EmptyState, ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
-import reportController from "../controllers/reportController.js";
+import reportController from "../api/reports.js";
 import EditReportDialog from "../components/reports/EditReportDialog.jsx";
 import { reportIsEditable } from "../utils/reportHelpers.js";
 import { formatDate } from "../utils/formatters.js";
 import { useAuth } from "../hooks/useAuth.js";
-import Avatar from "../components/profile/Avatar.jsx";
+import Avatar from "../components/ui/Avatar.jsx";
 
 
 export default function MyReports() {

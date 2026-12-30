@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import announcementController from "../controllers/announcementController.js";
+import announcementController from "../api/announcements.js";
 import AnnouncementCard from "../components/announcements/AnnouncementCard.jsx";
 import { ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
 

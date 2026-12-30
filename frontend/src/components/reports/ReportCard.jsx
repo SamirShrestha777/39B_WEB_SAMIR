@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import StatusBadge from "../ui/StatusBadge.jsx";
 import { formatCategory, formatDate, formatDistance } from "../../utils/formatters.js";
-import Avatar from "../profile/Avatar.jsx";
+import Avatar from "../ui/Avatar.jsx";
 import { uploadedAssetUrl } from "../../utils/assets.js";
 
 export default function ReportCard({ report, compact = false }) {

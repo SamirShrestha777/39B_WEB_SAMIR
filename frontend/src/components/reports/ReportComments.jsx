@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../hooks/useAuth.js";
-import commentController from "../../controllers/commentController.js";
-import Avatar from "../profile/Avatar.jsx";
+import commentController from "../../api/comments.js";
+import Avatar from "../ui/Avatar.jsx";
 import Button from "../ui/Button.jsx";
 import { ErrorNotice, LoadingState } from "../ui/Feedback.jsx";
 import { formatDate } from "../../utils/formatters.js";

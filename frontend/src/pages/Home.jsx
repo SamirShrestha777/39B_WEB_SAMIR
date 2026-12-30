@@ -1,7 +1,7 @@
 import Hero from "../components/landing/Hero.jsx";
 import Features from "../components/landing/Features.jsx";
-import HowItWorksSteps from "../components/landing/HowItWorksSteps.jsx";
-import CommunityCta from "../components/landing/CommunityCta.jsx";
+import HowItWorksSteps from "../components/landing/HowItWorks.jsx";
+import CommunityCta from "../components/landing/CallToAction.jsx";
 
 export default function Landing() {
   return (

@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import Card from "../components/ui/Card.jsx";
 import StatusBadge from "../components/ui/StatusBadge.jsx";
 import ReportMap from "../components/reports/ReportMap.jsx";
 import Button from "../components/ui/Button.jsx";
-import { ErrorNotice, LoadingState } from "../components/ui/Feedback.jsx";
-import reportController from "../controllers/reportController.js";
+import { ErrorNotice, LoadingState, SuccessPopup } from "../components/ui/Feedback.jsx";
+import reportController from "../api/reports.js";
 import { formatDate, formatCategory } from "../utils/formatters.js";
-import Avatar from "../components/profile/Avatar.jsx";
+import Avatar from "../components/ui/Avatar.jsx";
 import ReportComments from "../components/reports/ReportComments.jsx";
 import { uploadedAssetUrl } from "../utils/assets.js";
 
 export default function ReportDetails() {
+  const location = useLocation();
   const { id } = useParams();
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -27,6 +28,7 @@ export default function ReportDetails() {
   return (
     <main className="dashboard-main detail-page">
         <Link to="/dashboard" className="back-link">← Back to issue map</Link>
+        {location.state?.created && <SuccessPopup>Report submitted successfully</SuccessPopup>}
         {loading ? <LoadingState label="Loading report…" /> : error ? <ErrorNotice>{error}</ErrorNotice> : report && <>
           <div className="detail-heading"><div><span className="eyebrow">{formatCategory(report.category)}</span><h1>{report.title}</h1><div className="detail-reporter"><Avatar avatarPath={report.reporter_avatar_path} name={report.reporter_name} size={42} /><span><strong>{report.reporter_name || "A community member"}</strong><small>Reported {formatDate(report.created_at)}</small></span></div></div><StatusBadge status={report.status} /></div>
           <div className="detail-grid">

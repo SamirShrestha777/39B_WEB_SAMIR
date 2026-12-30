@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import HowItWorksSteps from "../components/landing/HowItWorksSteps.jsx";
-import CommunityCta from "../components/landing/CommunityCta.jsx";
+import HowItWorksSteps from "../components/landing/HowItWorks.jsx";
+import CommunityCta from "../components/landing/CallToAction.jsx";
 
 export default function HowItWorks() {
   return (

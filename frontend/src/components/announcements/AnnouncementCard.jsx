@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import Avatar from "../profile/Avatar.jsx";
+import Avatar from "../ui/Avatar.jsx";
 import { uploadedAssetUrl } from "../../utils/assets.js";
 import { formatDate } from "../../utils/formatters.js";
 

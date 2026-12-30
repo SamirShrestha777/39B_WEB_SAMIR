@@ -1,8 +1,8 @@
 import { useState } from "react";
 import Button from "../ui/Button.jsx";
-import FormField from "../ui/FormField.jsx";
+import FormField from "../ui/Input.jsx";
 import { ErrorNotice } from "../ui/Feedback.jsx";
-import reportController from "../../controllers/reportController.js";
+import reportController from "../../api/reports.js";
 import { REPORT_CATEGORIES } from "../../utils/reportHelpers.js";
 import ImageUploadField from "../ui/ImageUploadField.jsx";
 
