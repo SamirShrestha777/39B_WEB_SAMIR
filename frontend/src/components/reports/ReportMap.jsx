@@ -2,7 +2,7 @@ import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } fr
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import StatusBadge from "../ui/StatusBadge.jsx";
-import Avatar from "../profile/Avatar.jsx";
+import Avatar from "../ui/Avatar.jsx";
 
 function Recenter({ center, zoom }) {
   const map = useMap();

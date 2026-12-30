@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Lottie } from "lottie-react";
 import Button from "../components/ui/Button.jsx";
-import FormField from "../components/ui/FormField.jsx";
+import FormField from "../components/ui/Input.jsx";
 import Card from "../components/ui/Card.jsx";
 import { MapPicker } from "../components/reports/ReportMap.jsx";
 import { ErrorNotice } from "../components/ui/Feedback.jsx";
-import reportController from "../controllers/reportController.js";
+import reportController from "../api/reports.js";
 import { REPORT_CATEGORIES, DEFAULT_MAP_CENTER } from "../utils/reportHelpers.js";
 import { getCurrentPosition } from "../utils/geolocation.js";
 import ImageUploadField from "../components/ui/ImageUploadField.jsx";
@@ -95,7 +96,7 @@ export default function ReportIssue() {
           </Card>
           <Card className="location-card">
             <div className="form-section-title"><span>02</span><div><h2>Pin the location</h2><p>Place the marker where the issue is happening.</p></div></div>
-            <Button type="button" variant="outline" onClick={useLocation} disabled={locating}>{locating ? "Finding location…" : "⌖ Use my current location"}</Button>
+            <Button type="button" variant="outline" onClick={useLocation} disabled={locating}>{locating ? <><Lottie as="span" src="/location.json" className="location-anim" autoplay loop aria-hidden="true" />Finding location…</> : "⌖ Use my current location"}</Button>
             {locationMessage && <p className="location-feedback location-feedback--success" role="status">{locationMessage}</p>}
             {locationError && <div className="location-feedback location-feedback--error" role="alert"><span>{locationError}</span><small>You can still click the map to choose the location manually.</small></div>}
             <MapPicker
