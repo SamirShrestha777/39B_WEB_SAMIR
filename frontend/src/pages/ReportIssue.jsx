@@ -87,10 +87,10 @@ export default function ReportIssue() {
               aspectRatio={4 / 3}
               outputWidth={1600}
               outputHeight={1200}
-              maxSize={5 * 1024 * 1024}
+              maxSize={4 * 1024 * 1024}
               buttonText="Add issue photograph"
               cropTitle="Crop report photograph"
-              helperText="JPEG, PNG or WebP · up to 5 MB. Crop the important part of the issue before attaching it."
+              helperText="JPEG, PNG or WebP · up to 4 MB. Crop the important part of the issue before attaching it."
             />
             <div className="form-actions"><Button variant="outline" onClick={() => navigate(-1)}>Cancel</Button><Button type="submit" size="lg" disabled={busy}>{busy ? "Submitting…" : "Submit report"} <span>→</span></Button></div>
           </Card>

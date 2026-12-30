@@ -40,10 +40,10 @@ export default function EditReportDialog({ report, onClose, onSaved }) {
             aspectRatio={4 / 3}
             outputWidth={1600}
             outputHeight={1200}
-            maxSize={5 * 1024 * 1024}
+            maxSize={4 * 1024 * 1024}
             buttonText="Replace issue photograph"
             cropTitle="Crop report photograph"
-            helperText="JPEG, PNG or WebP · up to 5 MB. Crop the evidence image before saving."
+            helperText="JPEG, PNG or WebP · up to 4 MB. Crop the evidence image before saving."
           />
           <div className="coordinate-box"><span>Saved map location</span><strong>{Number(values.latitude).toFixed(5)}, {Number(values.longitude).toFixed(5)}</strong><small>Location editing is not included in this quick edit form.</small></div>
           <div className="form-actions"><Button variant="outline" onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</Button></div>

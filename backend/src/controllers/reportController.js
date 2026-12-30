@@ -66,7 +66,7 @@ function canSee(report, user) {
 
 // CREATE
 export async function create(req, res) {
-    const photoPath = req.file ? `reports/${req.file.filename}` : null;
+    const photoPath = req.file ? req.file.storedPath : null;
     let report;
     try {
         const error = validateReport(req.body);
@@ -132,7 +132,7 @@ export async function getById(req, res) {
 // UPDATE (owner only, while still Pending)
 export async function update(req, res) {
     const id = parseId(req.params.id);
-    const photoPath = req.file ? `reports/${req.file.filename}` : null;
+    const photoPath = req.file ? req.file.storedPath : null;
     let report;
     let updated;
     try {

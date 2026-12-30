@@ -11,7 +11,7 @@ import { createUser, findByEmail, updateUserProfile } from "../models/userModel.
 import { removeUpload } from "../utils/files.js";
 
 export async function register(req, res) {
-    const avatarPath = req.file ? `avatars/${req.file.filename}` : null;
+    const avatarPath = req.file ? req.file.storedPath : null;
     let user;
     try {
         if (!req.file) {

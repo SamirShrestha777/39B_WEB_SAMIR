@@ -55,6 +55,15 @@ app.use("/api/announcements", announcementRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
+if (process.env.VERCEL) {
+  // Vercel runs the exported app, so only prepare the tables.
+  await initDb();
+} else {
+  start();
+}
+
+export default app;
+
 async function start() {
   try {
     await initDb();
@@ -66,4 +75,3 @@ async function start() {
     process.exit(1);
   }
 }
-start();

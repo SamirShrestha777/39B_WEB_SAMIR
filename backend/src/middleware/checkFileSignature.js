@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { AppError } from "../utils/AppError.js";
+import { storeImage } from "../utils/storage.js";
 
 const ascii = (buffer, start, end) => buffer.toString("ascii", start, end);
 const SIGNATURES = {
@@ -25,5 +26,7 @@ export async function checkFileSignature(req, res, next) {
     await fs.unlink(req.file.path).catch(() => {});
     throw new AppError("The image content does not match its file type", 400);
   }
+  const folder = path.basename(path.dirname(req.file.path));
+  req.file.storedPath = await storeImage(req.file.path, `${folder}/${req.file.filename}`);
   next();
 }

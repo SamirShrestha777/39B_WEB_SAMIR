@@ -12,6 +12,13 @@ export function uploadPath(relativePath) {
 
 export async function removeUpload(relativePath) {
   if (!relativePath) return;
+  if (/^https:\/\//i.test(relativePath)) {
+    if (new URL(relativePath).hostname.endsWith(".blob.vercel-storage.com")) {
+      const { del } = await import("@vercel/blob");
+      await del(relativePath);
+    }
+    return;
+  }
   const fullPath = uploadPath(relativePath);
   await fs.unlink(fullPath).catch((error) => {
     if (error.code !== "ENOENT") throw error;

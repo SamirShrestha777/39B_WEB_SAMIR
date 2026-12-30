@@ -12,13 +12,20 @@ const serverConfig = {
     password: process.env.DB_PASSWORD
 };
 
-const pool = new Pool({ ...serverConfig, database: DB_NAME });
+// Neon gives a single DATABASE_URL; local development uses the DB_* values.
+const DATABASE_URL = process.env.DATABASE_URL;
+
+const pool = new Pool(DATABASE_URL
+    ? { connectionString: DATABASE_URL }
+    : { ...serverConfig, database: DB_NAME });
 
 pool.on("error", (err) => {
     console.error("Unexpected database error", err);
 });
 
 export async function ensureDatabase() {
+    if (DATABASE_URL) return; // the hosted database already exists
+
     if (!/^[A-Za-z0-9_]+$/.test(DB_NAME ?? "")) {
         throw new Error("DB_NAME must contain only letters, numbers, and underscores");
     }
