@@ -59,7 +59,6 @@ export const reportApi = {
   },
 };
 
-// Validation and data helpers used by the pages.
 const reportController = {
   list(filters = {}) {
     return reportApi.list(filters);

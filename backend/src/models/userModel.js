@@ -13,7 +13,7 @@ avatar_path TEXT,
 created_at TIMESTAMP NOT NULL DEFAULT NOW()
 )
 `);
-    // Add the column to databases created before Sprint 5 without resetting user data.
+    // Older databases lack this column, so add it without wiping data.
     await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path TEXT");
 }
 

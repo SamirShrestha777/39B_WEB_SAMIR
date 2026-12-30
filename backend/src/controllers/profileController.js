@@ -12,9 +12,8 @@ export async function updateAvatar(req, res) {
     user = await setUserAvatar(req.user.user_id, newPath);
     if (!user) throw new AppError("User account was not found", 404);
   } catch (error) {
-    // Only remove the new file when the database update failed. Once the
-    // database points at it, a cleanup problem with the old file must not
-    // delete the newly active avatar.
+    // Delete the new photo only if saving it failed. If it's already saved,
+    // an error while removing the old one must not delete it.
     await removeUpload(newPath).catch(() => {});
     throw error;
   }

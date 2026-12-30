@@ -21,7 +21,6 @@ export const commentsApi = {
   },
 };
 
-// Validation and data helpers used by the pages.
 const commentController = {
   list(reportId) { return commentsApi.listForReport(reportId); },
   create(reportId, body) { return commentsApi.create(reportId, body); },

@@ -46,11 +46,7 @@ export async function apiRequest(path, options = {}) {
 
 export { API_BASE_URL };
 
-/**
- * Checks whether the Hamro Sahar backend is reachable and reports the result
- * in the browser Developer Tools console. This intentionally uses the existing
- * backend root route rather than a dedicated /api/health endpoint.
- */
+// Logs in the console whether the backend is reachable.
 export async function logServerStatus() {
   const serverUrl = `${API_BASE_URL}/`;
 

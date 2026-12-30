@@ -17,15 +17,14 @@ import announcementRoutes from "./src/routes/announcementRoutes.js";
 const app = express();
 const PORT = process.env.PORT || 8000;
 
-// Middleware order: security and CORS headers first (including preflight),
-// then request logging, JSON parsing and cookie parsing before the routes.
+// CORS has to run first so preflight requests get through.
 app.use(securityHeaders);
 app.use(cors);
 app.use(logger);
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
-// Uploaded profile pictures and report evidence are stored locally in backend/uploads.
+// Serves images saved locally. On Vercel they come from Blob instead.
 app.use("/uploads", express.static(UPLOAD_ROOT, {
   dotfiles: "deny",
   index: false,

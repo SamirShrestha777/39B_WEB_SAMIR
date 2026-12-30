@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import Navbar from "./Navbar.jsx";
 import Footer from "./Footer.jsx";
 
-// Shared application chrome. Individual pages render only their own content.
+// Navbar and footer wrap every page.
 export default function Layout() {
     const { pathname } = useLocation();
     return (

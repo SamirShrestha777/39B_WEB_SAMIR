@@ -7,7 +7,7 @@ import { ErrorPopup } from "../components/ui/Feedback.jsx";
 import { validateForgotPassword } from "../utils/validators.js";
 import { authApi } from "../api/auth.js";
 
-// The form is kept in the same page file, while validation stays in utils.
+// Only this page uses the form, so it lives here.
 function ForgotPasswordForm({ email, error, onEmailChange, onSubmit }) {
   return (
     <form onSubmit={onSubmit} className="form-stack" noValidate>

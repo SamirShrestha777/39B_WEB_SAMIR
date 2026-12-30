@@ -1,4 +1,4 @@
-// Sample data for development, replaces the in-memory studentData.js of the class project.
+// Sample reports for development.
 // Coordinates are real Kathmandu Valley areas, ward numbers are only sample values.
 export const seedUsers = [
   {

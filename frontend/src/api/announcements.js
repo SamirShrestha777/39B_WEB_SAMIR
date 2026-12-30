@@ -22,7 +22,6 @@ export const announcementsApi = {
   remove(id) { return apiRequest(`/api/announcements/${encodeURIComponent(id)}`, { method: "DELETE" }); },
 };
 
-// Validation and data helpers used by the pages.
 const announcementController = {
   list() { return announcementsApi.list(); },
   listForAdmin() { return announcementsApi.listForAdmin(); },

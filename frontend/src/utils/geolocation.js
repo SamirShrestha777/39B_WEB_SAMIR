@@ -62,11 +62,7 @@ function normalisePosition(position) {
   };
 }
 
-/**
- * Resolve from the first usable watchPosition update. watchPosition is used
- * instead of getCurrentPosition so browsers can deliver a cached/network fix
- * while continuing to listen for a device location update.
- */
+// watchPosition can return a cached or network fix quickly, so we take the first one.
 function requestPosition(options) {
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -111,10 +107,7 @@ function requestPosition(options) {
   });
 }
 
-/**
- * Obtain a quick network/cached location first, then retry with high accuracy.
- * Requires HTTPS on deployed sites; localhost is allowed by browsers.
- */
+// Try a quick fix first, then a precise one. Needs HTTPS, except on localhost.
 export async function getCurrentPosition() {
   if (typeof navigator === "undefined" || !navigator.geolocation?.watchPosition) {
     const unsupported = new Error("This browser does not support location detection. You can still place the map pin manually.");

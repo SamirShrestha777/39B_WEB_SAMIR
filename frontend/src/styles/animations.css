@@ -1,4 +1,4 @@
-/* ---------- Theme toggle and motion ---------- */
+/* Theme toggle and motion */
 .theme-toggle {
   position: relative;
   display: inline-flex;
@@ -101,7 +101,7 @@ textarea,
   }
 }
 
-/* ---------- Lottie animations ---------- */
+/* Lottie animations */
 .lottie-loading {
   width: 72px;
   height: 72px;
@@ -125,7 +125,7 @@ textarea,
   margin: 0 auto;
 }
 
-/* ---------- Nav hover bubble ---------- */
+/* Nav hover bubble */
 .nav-link {
   position: relative;
   isolation: isolate;
@@ -150,7 +150,7 @@ textarea,
   transform: scale(1);
 }
 
-/* ---------- Lottie sizing ---------- */
+/* Lottie sizing */
 .lottie-loading {
   width: 96px;
   height: 96px;
@@ -222,7 +222,7 @@ textarea,
     max-width: 800px;
   }
 }
-/* ---------- Animation sizes, skeletons, card hover ---------- */
+/* Animation sizes, skeletons, card hover */
 .lottie-loading { width: 150px; height: 150px; }
 .lottie-mail { width: min(300px, 80vw); height: min(300px, 80vw); margin: 0 auto; }
 .lottie-error { width: 48px; height: 44px; flex: 0 0 auto; }

@@ -47,7 +47,6 @@ export const authApi = {
   },
 };
 
-// Validation and data helpers used by the pages.
 const authController = {
   async login(credentials) {
     const validation = validateLogin(credentials);

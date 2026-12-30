@@ -21,9 +21,9 @@ CHECK (moderation_status IN ('visible', 'hidden')),
 created_at TIMESTAMP NOT NULL DEFAULT NOW()
 )
 `);
-    // Upgrade databases created before Sprint 5 without deleting existing report data.
+    // Add newer columns to older databases without losing reports.
     await pool.query("ALTER TABLE reports ADD COLUMN IF NOT EXISTS photo_url TEXT");
-    // order_id is reserved for a future work-order relationship; photo_url stores Sprint 5 report evidence paths.
+    // order_id isn't used yet. photo_url is the report's photo.
     await pool.query(
         "CREATE INDEX IF NOT EXISTS idx_reports_location ON reports (latitude, longitude)",
     );

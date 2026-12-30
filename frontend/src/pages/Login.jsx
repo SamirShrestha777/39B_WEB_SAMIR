@@ -20,7 +20,7 @@ export default function Login() {
     setError("");
     try {
       const user = await login(values);
-      // Always open the correct role-specific dashboard after a successful login.
+      // Admins and citizens have different home pages.
       navigate(user.role === "ward_admin" ? "/admin" : "/dashboard", { replace: true });
     } catch (requestError) {
       setError(requestError.message);

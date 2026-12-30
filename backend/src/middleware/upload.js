@@ -11,12 +11,7 @@ const IMAGE_TYPES = Object.freeze({
   "image/webp": ".webp",
 });
 
-/**
- * Parse a single image from multipart/form-data and save it to local disk.
- * Uses the Node 20+ Web Request FormData parser, avoiding a third-party
- * multipart dependency while keeping the same middleware boundary taught
- * in the 39B reference structure.
- */
+// Reads one image from a multipart form using the built-in FormData, so no extra library is needed.
 function createImageUploader({ folder, field, maxSize }) {
   const directory = path.join(UPLOAD_ROOT, folder);
 
