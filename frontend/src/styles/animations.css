@@ -370,3 +370,41 @@ textarea,
   flex: 0 0 auto;
   aspect-ratio: 1;
 }
+
+.feedback-state {
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  gap: 8px;
+}
+
+.lottie-loading {
+  width: 90px;
+  height: 90px;
+  flex: 0 0 auto;
+}
+
+.skeleton-list {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.skeleton-card {
+  padding: 12px;
+  gap: 8px;
+}
+
+.skeleton-card i {
+  height: 10px;
+}
+
+/* Keep loading content inside the dashboard panel */
+.report-list-panel {
+  overflow: hidden;
+}
+
+.report-list-panel .skeleton-card:nth-child(3) {
+  display: none;
+}
